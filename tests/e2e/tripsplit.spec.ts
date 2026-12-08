@@ -8,7 +8,7 @@ test.describe('TripSplit E2E', () => {
     });
 
     await page.goto('/');
-    await page.getByLabel('Your Name (for this trip)').fill('Aman');
+    await page.getByLabel(/Your name/i).fill('Aman');
     await page.getByRole('button', { name: /Try demo trip/i }).click();
 
     await page.waitForURL(/\/trip\/[0-9a-f-]+/);
@@ -52,7 +52,7 @@ test.describe('TripSplit E2E', () => {
 
     // 1. Admin creates trip
     await adminPage.goto('/');
-    await adminPage.getByLabel('Your Name (for this trip)').fill('Aman');
+    await adminPage.getByLabel(/Your name/i).fill('Aman');
     await adminPage.getByRole('button', { name: /Create a trip/i }).click();
     await adminPage.getByLabel('Trip Name').fill('Goa E2E Trip');
     await adminPage.getByLabel('Origin').fill('Mumbai');

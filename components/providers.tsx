@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig, AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -66,6 +67,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
+
+    const onVisibility = () => {
+      document.documentElement.classList.toggle('animations-paused', document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   const toggleTheme = React.useCallback(() => {
@@ -86,44 +93,52 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeContext.Provider value={{ dark, toggleTheme }}>
-        <ToastContext.Provider value={{ toast }}>
-          {children}
-          <div
-            aria-live="polite"
-            className="fixed bottom-20 right-4 z-50 flex flex-col gap-2 sm:bottom-5"
-          >
-            {toasts.map((t) => (
-              <div
-                key={t.id}
-                className={cn(
-                  'flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md',
-                  t.type === 'success' &&
-                    'border-emerald-500/30 bg-emerald-50/95 text-emerald-900 dark:bg-emerald-950/95 dark:text-emerald-100',
-                  t.type === 'error' &&
-                    'border-red-500/30 bg-red-50/95 text-red-900 dark:bg-red-950/95 dark:text-red-100',
-                  t.type === 'info' &&
-                    'border-border bg-card/95 text-card-foreground'
-                )}
-              >
-                {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />}
-                {t.type === 'error' && <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />}
-                {t.type === 'info' && <Info className="h-4 w-4 text-primary shrink-0" />}
-                <span>{t.message}</span>
-                <button
-                  type="button"
-                  onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-                  aria-label="Dismiss notification"
-                  className="ml-1 opacity-60 hover:opacity-100 cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </ToastContext.Provider>
-      </ThemeContext.Provider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <ThemeContext.Provider value={{ dark, toggleTheme }}>
+          <ToastContext.Provider value={{ toast }}>
+            {children}
+            <div
+              aria-live="polite"
+              className="fixed bottom-20 right-4 z-50 flex flex-col gap-2 sm:bottom-5"
+            >
+              <AnimatePresence initial={false}>
+                {toasts.map((t) => (
+                  <motion.div
+                    key={t.id}
+                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    transition={{ duration: 0.2 }}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md',
+                      t.type === 'success' &&
+                        'border-emerald-500/30 bg-emerald-50/95 text-emerald-900 dark:bg-emerald-950/95 dark:text-emerald-100',
+                      t.type === 'error' &&
+                        'border-red-500/30 bg-red-50/95 text-red-900 dark:bg-red-950/95 dark:text-red-100',
+                      t.type === 'info' &&
+                        'border-border bg-card/95 text-card-foreground'
+                    )}
+                  >
+                    {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />}
+                    {t.type === 'error' && <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />}
+                    {t.type === 'info' && <Info className="h-4 w-4 text-primary shrink-0" />}
+                    <span>{t.message}</span>
+                    <button
+                      type="button"
+                      onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
+                      aria-label="Dismiss notification"
+                      className="ml-1 opacity-60 hover:opacity-100 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </ToastContext.Provider>
+        </ThemeContext.Provider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }
