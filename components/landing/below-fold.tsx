@@ -1,215 +1,169 @@
 'use client';
 
 import * as React from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
-import {
-  Map,
-  UserPlus,
-  Receipt,
-  Scale,
-  Route,
-  Clock,
-  Wifi,
-  Sparkles,
-  MapPin,
-} from 'lucide-react';
+import { m } from 'motion/react';
+import { Train, Car, Bus, CheckCircle2, ArrowRight, Clock } from 'lucide-react';
+import { SCROLL_REVEAL } from '@/lib/motion';
 
-const STEPS = [
+const EDITORIAL_ROWS = [
   {
-    num: '01',
-    title: 'Plan route',
-    desc: 'Build a multi-stop timeline with car, train, bus, flight, bike, or walk legs.',
-    icon: Map,
-  },
-  {
-    num: '02',
-    title: 'Invite friends',
-    desc: 'Share a 6-character code or QR link. Join dates are recorded automatically.',
-    icon: UserPlus,
-  },
-  {
-    num: '03',
-    title: 'Track expenses',
-    desc: 'Log equal, exact, percent, or share splits. Late joiners are excluded automatically.',
-    icon: Receipt,
-  },
-  {
-    num: '04',
-    title: 'Settle fairly',
-    desc: 'Close the trip for spending charts and the minimum-transfer settlement plan.',
-    icon: Scale,
-  },
-];
-
-const FEATURES = [
-  {
-    title: 'Multi-stop routes & leg modes',
-    desc: 'Insert stops mid-trip, drag to reorder, and switch travel modes per leg in real time.',
-    icon: Route,
-  },
-  {
-    title: 'Late-joiner & early-leaver splits',
-    desc: 'Only members active at expense time are charged by default, with admin override.',
-    icon: Clock,
-  },
-  {
-    title: 'Live balances & audit trail',
-    desc: 'See Paid, Consumed, Net, and "Why do I owe this?" per person at any moment.',
-    icon: Scale,
-  },
-  {
-    title: 'Minimum-transfer settlement',
-    desc: 'Exact solver collapses circular debts into the fewest possible transfers.',
-    icon: Sparkles,
-  },
-  {
-    title: 'Realtime sync & offline cache',
-    desc: 'Changes appear across tabs via Supabase Realtime with 10s polling fallback.',
-    icon: Wifi,
-  },
-  {
-    title: 'Interactive map & stop tips',
-    desc: 'OpenStreetMap + Leaflet route visualization paired with cached stop suggestions.',
-    icon: MapPin,
-  },
-];
-
-function CountUpStat({ target, suffix = '', label }: { target: number; suffix?: string; label: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.1 });
-  const prefersReduced = useReducedMotion();
-  const [val, setVal] = React.useState(target);
-
-  React.useEffect(() => {
-    if (!inView || prefersReduced) return;
-    const duration = 550;
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, target, prefersReduced]);
-
-  return (
-    <div ref={ref} className="text-center">
-      <div className="money-tabular text-2xl sm:text-3xl font-bold text-primary">
-        {val}
-        {suffix}
+    eyebrow: 'Route',
+    title: 'Insert stops mid-trip without breaking travel modes',
+    body: 'Add Ajmer between Jaipur and Pushkar on Day 3. The new stop inherits the leg it split while Pushkar keeps its own mode.',
+    preview: (
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 elev-raised text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-primary" /> Jaipur
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-muted-foreground">
+            <Train className="h-3 w-3 text-primary" strokeWidth={1.75} /> Train
+          </span>
+        </div>
+        <div className="flex items-center justify-between rounded-xl border border-accent/25 bg-accent/8 px-2.5 py-1.5">
+          <span className="font-semibold flex items-center gap-2 text-accent">
+            <span className="h-2 w-2 rounded-full bg-accent" /> Ajmer (inserted Day 3)
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-card px-2 py-0.5 text-muted-foreground">
+            <Car className="h-3 w-3 text-primary" strokeWidth={1.75} /> Cab
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="font-semibold flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-slate-400" /> Pushkar → Udaipur
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-muted-foreground">
+            <Bus className="h-3 w-3 text-primary" strokeWidth={1.75} /> Bus
+          </span>
+        </div>
       </div>
-      <div className="mt-1 text-xs font-medium text-muted-foreground">{label}</div>
-    </div>
-  );
-}
+    ),
+  },
+  {
+    eyebrow: 'Late joiners',
+    title: 'Join on Day 4, pay only from Day 4 onward',
+    body: 'Every member carries a server-stamped joined_at and optional left_at. Earlier hotel and dinner bills automatically exclude newcomers.',
+    preview: (
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 elev-raised text-xs">
+        <div className="flex items-center justify-between text-muted-foreground">
+          <span>Jaipur Dinner · Day 2</span>
+          <span className="money-tabular font-semibold text-foreground">₹ 2,400</span>
+        </div>
+        <div className="flex items-center justify-between rounded-lg bg-muted/60 px-2.5 py-1.5">
+          <span className="font-medium">Aman, Riya, Karan</span>
+          <span className="money-tabular font-bold text-foreground">₹ 800 each</span>
+        </div>
+        <div className="flex items-center justify-between rounded-lg border border-border px-2.5 py-1.5 opacity-60">
+          <span className="flex items-center gap-1.5">
+            <Clock className="h-3 w-3" strokeWidth={1.75} /> Neha
+          </span>
+          <span className="rounded-lg bg-muted px-2 py-0.5 text-[11px] font-medium">
+            Joined Day 4
+          </span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    eyebrow: 'Fair splits',
+    title: 'Equal, exact, percent, or shares — exact to the paisa',
+    body: 'All amounts live as integer minor units. Largest-remainder rounding distributes odd paise deterministically so shares always sum to 100%.',
+    preview: (
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 elev-raised text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold">₹ 100.00 ÷ 3</span>
+          <span className="rounded-lg bg-primary/10 px-2 py-0.5 text-primary font-semibold">
+            0.00 drift
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-lg bg-muted px-2 py-1.5 money-tabular font-semibold">₹ 33.34</div>
+          <div className="rounded-lg bg-muted px-2 py-1.5 money-tabular font-semibold">₹ 33.33</div>
+          <div className="rounded-lg bg-muted px-2 py-1.5 money-tabular font-semibold">₹ 33.33</div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    eyebrow: 'Settle up',
+    title: 'Collapse circular debts into the fewest UPI transfers',
+    body: 'An exact bitmask DP solver finds zero-sum subgroups and outputs the minimum payments needed to zero every balance.',
+    preview: (
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 elev-raised text-xs">
+        {[
+          { from: 'Riya', to: 'Aman', amt: '₹ 1,700' },
+          { from: 'Karan', to: 'Aman', amt: '₹ 2,900' },
+          { from: 'Neha', to: 'Aman', amt: '₹ 300' },
+        ].map((row) => (
+          <div key={row.from} className="flex items-center justify-between rounded-lg bg-muted/50 px-2.5 py-1.5">
+            <span className="flex items-center gap-1.5 font-semibold">
+              {row.from} <ArrowRight className="h-3 w-3 text-primary" strokeWidth={1.75} /> {row.to}
+            </span>
+            <span className="money-tabular font-bold text-primary">{row.amt}</span>
+          </div>
+        ))}
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary pt-0.5">
+          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} /> 3 transfers settle all 4 balances
+        </div>
+      </div>
+    ),
+  },
+];
 
 export default function BelowFoldSections() {
-  const prefersReduced = useReducedMotion();
-
   return (
     <div className="relative z-10 border-t border-border bg-background">
-      {/* Stats Strip */}
-      <section className="mx-auto max-w-5xl px-4 py-12">
-        <div className="rounded-[20px] border border-border bg-card grid grid-cols-2 sm:grid-cols-4 gap-6 p-6">
-          <CountUpStat target={100} suffix="%" label="Integer minor-unit math" />
-          <CountUpStat target={4} suffix=" taps" label="Equal-split entry" />
-          <CountUpStat target={0} label="Floating-point drift" />
-          <CountUpStat target={5} suffix=" charts" label="Trip summary" />
+      {/* Verifiable Facts Strip */}
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <div className="rounded-2xl border border-border bg-card grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 elev-flat">
+          {[
+            { value: '4 split types', sub: 'Equal, exact, percent, shares' },
+            { value: 'Exact to the paisa', sub: 'Integer minor-unit math' },
+            { value: 'Realtime + offline', sub: 'Live sync with local cache' },
+            { value: 'Min-transfer DP', sub: 'Provably minimal settlements' },
+          ].map((fact) => (
+            <div key={fact.value} className="space-y-0.5">
+              <div className="text-sm font-bold text-foreground">{fact.value}</div>
+              <div className="text-xs text-muted-foreground">{fact.sub}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mx-auto max-w-5xl px-4 py-10 space-y-6">
-        <motion.div
-          initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="text-center space-y-1.5"
-        >
-          <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-primary">
-            How it works
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
-            From first pin to final settlement
-          </h2>
-        </motion.div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, idx) => {
-            const Icon = s.icon;
-            return (
-              <motion.div
-                key={s.num}
-                initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.4, delay: idx * 0.06, ease: 'easeOut' }}
-                className="rounded-[20px] border border-border bg-card p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" strokeWidth={1.75} />
-                  </div>
-                  <span className="money-tabular text-xs font-bold text-muted-foreground">
-                    {s.num}
-                  </span>
-                </div>
-                <h3 className="font-bold text-base">{s.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
-              </motion.div>
-            );
-          })}
-        </div>
+      {/* Editorial 4-section alternating sequence */}
+      <section className="mx-auto max-w-6xl px-4 py-8 space-y-12">
+        {EDITORIAL_ROWS.map((row, idx) => (
+          <m.div
+            key={row.eyebrow}
+            {...SCROLL_REVEAL}
+            className="grid gap-6 md:grid-cols-12 md:items-center"
+          >
+            <div
+              className={`md:col-span-6 space-y-2 ${
+                idx % 2 === 1 ? 'md:order-2' : ''
+              }`}
+            >
+              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-primary">
+                {row.eyebrow}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em]">
+                {row.title}
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-[1.6]">
+                {row.body}
+              </p>
+            </div>
+            <div className={`md:col-span-6 ${idx % 2 === 1 ? 'md:order-1' : ''}`}>
+              {row.preview}
+            </div>
+          </m.div>
+        ))}
       </section>
 
-      {/* Feature Cards */}
-      <section className="mx-auto max-w-5xl px-4 py-10 space-y-6">
-        <motion.div
-          initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="text-center space-y-1.5"
-        >
-          <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-primary">
-            Capabilities
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
-            Built for real-world group trips
-          </h2>
-        </motion.div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, idx) => {
-            const Icon = f.icon;
-            return (
-              <motion.div
-                key={f.title}
-                initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.4, delay: idx * 0.05, ease: 'easeOut' }}
-                className="rounded-[20px] border border-border bg-card p-5 space-y-2.5 transition-colors hover:border-primary/40"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" strokeWidth={1.75} />
-                </div>
-                <h3 className="font-bold text-sm">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border py-8 px-4">
-        <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>Built for GDG IIT Patna x Hack2Skill</span>
+      {/* Clean Footer */}
+      <footer className="border-t border-border py-8 px-4 mt-8">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span>Built for GDG IIT Patna × Hack2Skill</span>
           <a
             href="https://github.com/Aman-Goswami2510/tripsplit"
             target="_blank"
