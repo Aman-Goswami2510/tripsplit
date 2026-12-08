@@ -77,7 +77,7 @@ export function insertStopPure<T extends RouteStopLike>(
     position === 0
       ? null
       : position < sorted.length
-        ? sorted[position].arrive_mode ?? 'car'
+        ? (sorted[position].arrive_mode ?? 'car')
         : 'car';
 
   const result: T[] = [];
@@ -94,8 +94,7 @@ export function insertStopPure<T extends RouteStopLike>(
     result.push({
       ...existing,
       position: newPos,
-      arrive_mode:
-        newPos === 0 ? null : existing.arrive_mode ?? 'car',
+      arrive_mode: newPos === 0 ? null : (existing.arrive_mode ?? 'car'),
     });
   }
 
@@ -124,7 +123,7 @@ export function reorderStopsPure<T extends RouteStopLike>(stops: T[], orderedIds
     return {
       ...s,
       position: idx,
-      arrive_mode: idx === 0 ? null : s.arrive_mode ?? 'car',
+      arrive_mode: idx === 0 ? null : (s.arrive_mode ?? 'car'),
     };
   });
 }

@@ -26,7 +26,10 @@ export function splitEqual(totalMinor: number, memberIds: string[]): Record<stri
 /**
  * Largest-remainder allocation for arbitrary non-negative integer or decimal weights.
  */
-function allocateByWeights(totalMinor: number, weights: Record<string, number>): Record<string, number> {
+function allocateByWeights(
+  totalMinor: number,
+  weights: Record<string, number>
+): Record<string, number> {
   if (!Number.isInteger(totalMinor) || totalMinor < 0) {
     throw new Error('totalMinor must be a non-negative integer');
   }
@@ -73,7 +76,10 @@ export function splitPercent(
 ): { shares: Record<string, number>; valid: boolean; sumPercent: number } {
   const ids = Object.keys(percents);
   const sumPercent = ids.reduce((acc, id) => acc + (percents[id] ?? 0), 0);
-  const valid = ids.length > 0 && Math.abs(sumPercent - 100) < 0.01 && ids.every((id) => (percents[id] ?? 0) >= 0);
+  const valid =
+    ids.length > 0 &&
+    Math.abs(sumPercent - 100) < 0.01 &&
+    ids.every((id) => (percents[id] ?? 0) >= 0);
 
   if (!valid || totalMinor === 0) {
     const zeros: Record<string, number> = {};
@@ -88,7 +94,10 @@ export function splitPercent(
   };
 }
 
-export function splitShares(totalMinor: number, weights: Record<string, number>): Record<string, number> {
+export function splitShares(
+  totalMinor: number,
+  weights: Record<string, number>
+): Record<string, number> {
   return allocateByWeights(totalMinor, weights);
 }
 

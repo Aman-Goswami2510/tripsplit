@@ -46,6 +46,7 @@ import {
   formatDurationMinutes,
   type TravelMode,
 } from '@/lib/route/geo';
+import { isoToLocalInput, formatIstDateTime } from '@/lib/format';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,9 +57,7 @@ import { useToast } from '@/components/providers';
 
 const TripMap = dynamic(() => import('./trip-map'), {
   ssr: false,
-  loading: () => (
-    <div className="h-56 sm:h-64 w-full animate-pulse rounded-2xl bg-muted" />
-  ),
+  loading: () => <div className="h-56 sm:h-64 w-full animate-pulse rounded-2xl bg-muted" />,
 });
 
 const MODE_ICONS: Record<TravelMode, React.ComponentType<{ className?: string }>> = {
@@ -82,16 +81,6 @@ interface RouteTabProps {
   stops: TripStop[];
   onRefresh: () => void;
   onConflict: () => void;
-}
-
-function toLocalInputValue(iso: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
 }
 
 export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) {
@@ -179,8 +168,8 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
     setName(stop.name);
     setLat(stop.lat);
     setLng(stop.lng);
-    setArrivalAt(toLocalInputValue(stop.arrival_at));
-    setDepartureAt(toLocalInputValue(stop.departure_at));
+    setArrivalAt(isoToLocalInput(stop.arrival_at));
+    setDepartureAt(isoToLocalInput(stop.departure_at));
     setStayMinutes(stop.stay_minutes != null ? String(stop.stay_minutes) : '');
     setNotes(stop.notes ?? '');
     setSearchResults([]);
@@ -370,11 +359,7 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
           </CardContent>
         </Card>
       ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext
             items={sortedStops.map((s) => s.id)}
             strategy={verticalListSortingStrategy}
@@ -382,9 +367,7 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
             <div className="space-y-1">
               {sortedStops.map((stop, idx) => {
                 const prev = idx > 0 ? sortedStops[idx - 1] : null;
-                const legMetrics = prev
-                  ? estimateLegMetrics(prev, stop, stop.arrive_mode)
-                  : null;
+                const legMetrics = prev ? estimateLegMetrics(prev, stop, stop.arrive_mode) : null;
 
                 // Overlap check
                 const hasOverlap =
@@ -435,7 +418,11 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                                 {active ? (
                                   <m.span
                                     animate={{ x: [0, 2, 0] }}
-                                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                                    transition={{
+                                      duration: 2.2,
+                                      repeat: Infinity,
+                                      ease: 'easeInOut',
+                                    }}
                                     className="inline-flex"
                                   >
                                     <Icon className="h-3.5 w-3.5" />
@@ -449,7 +436,8 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                           })}
                           {legMetrics && (
                             <span className="ml-1 text-[11px] font-medium text-muted-foreground">
-                              ~{legMetrics.distanceKm} km · ~{formatDurationMinutes(legMetrics.durationMinutes)} (estimate)
+                              ~{legMetrics.distanceKm} km · ~
+                              {formatDurationMinutes(legMetrics.durationMinutes)} (estimate)
                             </span>
                           )}
                           {!isClosed && (
@@ -660,7 +648,11 @@ function SortableStopCard({
       layout
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ layout: PHYSICAL_SPRING, duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+      transition={{
+        layout: PHYSICAL_SPRING,
+        duration: MOTION_DURATION.base,
+        ease: MOTION_EASE.enter,
+      }}
     >
       <Card className="transition-shadow hover:shadow-md">
         <CardContent className="p-4">
@@ -679,7 +671,9 @@ function SortableStopCard({
 
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant={idx === 0 ? 'default' : idx === total - 1 ? 'warning' : 'secondary'}>
+                <Badge
+                  variant={idx === 0 ? 'default' : idx === total - 1 ? 'warning' : 'secondary'}
+                >
                   {roleLabel}
                 </Badge>
                 <h3 className="text-base font-bold truncate">{stop.name}</h3>
@@ -695,13 +689,7 @@ function SortableStopCard({
                   {stop.arrival_at && (
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {new Date(stop.arrival_at).toLocaleString('en-IN', {
-                        timeZone: 'Asia/Kolkata',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatIstDateTime(stop.arrival_at)}
                     </span>
                   )}
                   {stop.stay_minutes != null && stop.stay_minutes > 0 && (
@@ -710,9 +698,7 @@ function SortableStopCard({
                 </div>
               )}
 
-              {stop.notes && (
-                <p className="mt-1.5 text-xs text-muted-foreground">{stop.notes}</p>
-              )}
+              {stop.notes && <p className="mt-1.5 text-xs text-muted-foreground">{stop.notes}</p>}
 
               {tips && tips.length > 0 && (
                 <div className="mt-2.5 rounded-xl bg-primary/5 border border-primary/20 p-2.5 space-y-1">
@@ -737,7 +723,9 @@ function SortableStopCard({
                 title="AI Stop Tips"
                 aria-label={`Get tips for ${stop.name}`}
               >
-                <Sparkles className={`h-4 w-4 text-primary ${loadingTips ? 'animate-pulse' : ''}`} />
+                <Sparkles
+                  className={`h-4 w-4 text-primary ${loadingTips ? 'animate-pulse' : ''}`}
+                />
               </Button>
               {!isClosed && (
                 <>

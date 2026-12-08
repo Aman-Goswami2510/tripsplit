@@ -27,18 +27,8 @@ import {
   Share2,
   Smartphone,
 } from 'lucide-react';
-import {
-  buildAnalysis,
-  CURRENCIES,
-  formatMoney,
-  type FinanceExpense,
-} from '@/lib/finance';
-import type {
-  SettlementRow,
-  Trip,
-  TripExpense,
-  TripMember,
-} from '@/lib/supabase/types';
+import { buildAnalysis, CURRENCIES, formatMoney, type FinanceExpense } from '@/lib/finance';
+import type { SettlementRow, Trip, TripExpense, TripMember } from '@/lib/supabase/types';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,10 +70,7 @@ export function SummaryTab({
     setTimeout(() => setConfettiOn(false), 1300);
   };
 
-  const memberMap = React.useMemo(
-    () => new Map(members.map((m) => [m.id, m])),
-    [members]
-  );
+  const memberMap = React.useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
   const financeExpenses: FinanceExpense[] = React.useMemo(
     () =>
@@ -494,7 +481,13 @@ export function SummaryTab({
                       <span className={t.settled ? 'line-through text-muted-foreground' : ''}>
                         {fromName}
                       </span>
-                      <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+                      <svg
+                        width="22"
+                        height="12"
+                        viewBox="0 0 22 12"
+                        fill="none"
+                        aria-hidden="true"
+                      >
                         <m.path
                           d="M1 6H19M15 2L20 6L15 10"
                           stroke="currentColor"

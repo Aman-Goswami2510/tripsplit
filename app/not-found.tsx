@@ -11,8 +11,8 @@ export default function NotFoundPage() {
         </div>
         <h1 className="text-xl font-bold tracking-[-0.02em]">This route doesn&apos;t exist</h1>
         <p className="text-sm text-muted-foreground">
-          The trip link may have expired or been mistyped. Check the 6-character join code or start a
-          fresh trip from the home page.
+          The trip link may have expired or been mistyped. Check the 6-character join code or start
+          a fresh trip from the home page.
         </p>
         <Link href="/" className="inline-block">
           <Button>

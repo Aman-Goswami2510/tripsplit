@@ -10,12 +10,12 @@ A collaborative, mobile-first group trip planner with multi-stop routes, mid-tri
 
 ## Screenshots
 
-| Landing (Desktop 1280px) | Landing (Mobile 390px) | Route Timeline & Map |
-| --- | --- | --- |
+| Landing (Desktop 1280px)                                   | Landing (Mobile 390px)                                   | Route Timeline & Map                            |
+| ---------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------- |
 | ![Landing Desktop](public/screenshots/landing-desktop.png) | ![Landing Mobile](public/screenshots/landing-mobile.png) | ![Route Timeline](public/screenshots/route.png) |
 
-| Live Balances | Trip Analysis & Settlement |
-| --- | --- |
+| Live Balances                                     | Trip Analysis & Settlement                      |
+| ------------------------------------------------- | ----------------------------------------------- |
 | ![Live Balances](public/screenshots/balances.png) | ![Trip Summary](public/screenshots/summary.png) |
 
 ---
@@ -69,13 +69,16 @@ A collaborative, mobile-first group trip planner with multi-stop routes, mid-tri
 ## How the Late-Joiner & Early-Leaver Logic Works
 
 Every trip member has:
+
 - `joined_at` (`timestamptz`, server-set to `now()` when joining via `join_trip`, or `start_date` for the creator)
 - `left_at` (`timestamptz | null`, set by a Trip Admin via `mark_member_left`)
 
 A member is **eligible** for an expense at `expense_at` if and only if:
+
 ```
 expense_at >= joined_at  AND  (left_at IS NULL OR expense_at < left_at)
 ```
+
 1. **UI**: Ineligible members are unchecked and greyed out with a badge (`"Joined Day 4"` or `"Left Day 3"`). Only a Trip Admin sees the `"Include anyway"` button (`explicit_override = true`).
 2. **Database**: The `save_expense` `SECURITY DEFINER` RPC re-checks eligibility against `members.joined_at` and `members.left_at` and rejects any `explicit_override = true` unless the caller is a Trip Admin.
 
@@ -106,23 +109,31 @@ expense_at >= joined_at  AND  (left_at IS NULL OR expense_at < left_at)
 
 ---
 
+## Code Quality & Testing
+
+- **Strict Tooling**: TypeScript `strict: true` with `noUnusedLocals`, `noUnusedParameters`, and `noImplicitReturns`; ESLint (`0` errors, `0` warnings); Prettier + `.editorconfig`; GitHub Actions CI (`.github/workflows/ci.yml`) running `typecheck`, `lint`, `test`, and `build` on every push to `main`.
+- **Scripts**: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run test:coverage`, `npm run test:e2e`, `npm run format`.
+- **Coverage**: **27 unit & property tests** (`Vitest` + `fast-check`) achieving **90.5% statement / 91.0% line coverage** across `/lib` (`92.1%` on `/lib/finance`), plus **3 Playwright E2E tests** verified against the live production URL.
+
+---
+
 ## Edge-Case Checklist Mapped to Tests
 
-| Edge Case | Unit / Property Test | E2E Test |
-| --- | --- | --- |
-| Equal split remainders (`100/3`, `1/3`, `10001/7`) | `tests/unit/finance.test.ts` | — |
-| Exact split validation (under/over/exact) | `tests/unit/finance.test.ts` | — |
-| Late-joiner exclusion (`Joined Day 4`) | `tests/unit/finance.test.ts` | `tests/e2e/tripsplit.spec.ts` |
-| Early-leaver exclusion (`Left Day 3`) | `tests/unit/finance.test.ts` | — |
-| Admin override (`explicit_override`) | `tests/unit/finance.test.ts` | — |
-| Payer in split (no self-debt) & subset split | `tests/unit/finance.test.ts` | — |
-| Circular debts `A->B->C->A` collapse | `tests/unit/finance.test.ts` | — |
-| Greedy-suboptimal case solved by exact DP | `tests/unit/finance.test.ts` | — |
-| Large-group fallback (`> 14` members) | `tests/unit/finance.test.ts` | — |
-| Planned/fixed costs excluded until confirmed | `tests/unit/finance.test.ts` | — |
-| Stop mid-route insert & leg-mode inheritance | `tests/unit/route.test.ts` | `tests/e2e/tripsplit.spec.ts` |
-| Optimistic-lock conflict detection | — | `tests/e2e/tripsplit.spec.ts` |
-| Property invariants (`sum(shares)==amount`, `sum(nets)==0`, settlement zeroes all) | `tests/unit/finance.test.ts` (`fast-check`) | — |
+| Edge Case                                                                          | Unit / Property Test                        | E2E Test                      |
+| ---------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------- |
+| Equal split remainders (`100/3`, `1/3`, `10001/7`)                                 | `tests/unit/finance.test.ts`                | —                             |
+| Exact split validation (under/over/exact)                                          | `tests/unit/finance.test.ts`                | —                             |
+| Late-joiner exclusion (`Joined Day 4`)                                             | `tests/unit/finance.test.ts`                | `tests/e2e/tripsplit.spec.ts` |
+| Early-leaver exclusion (`Left Day 3`)                                              | `tests/unit/finance.test.ts`                | —                             |
+| Admin override (`explicit_override`)                                               | `tests/unit/finance.test.ts`                | —                             |
+| Payer in split (no self-debt) & subset split                                       | `tests/unit/finance.test.ts`                | —                             |
+| Circular debts `A->B->C->A` collapse                                               | `tests/unit/finance.test.ts`                | —                             |
+| Greedy-suboptimal case solved by exact DP                                          | `tests/unit/finance.test.ts`                | —                             |
+| Large-group fallback (`> 14` members)                                              | `tests/unit/finance.test.ts`                | —                             |
+| Planned/fixed costs excluded until confirmed                                       | `tests/unit/finance.test.ts`                | —                             |
+| Stop mid-route insert & leg-mode inheritance                                       | `tests/unit/route.test.ts`                  | `tests/e2e/tripsplit.spec.ts` |
+| Optimistic-lock conflict detection                                                 | —                                           | `tests/e2e/tripsplit.spec.ts` |
+| Property invariants (`sum(shares)==amount`, `sum(nets)==0`, settlement zeroes all) | `tests/unit/finance.test.ts` (`fast-check`) | —                             |
 
 ---
 
@@ -145,13 +156,13 @@ expense_at >= joined_at  AND  (left_at IS NULL OR expense_at < left_at)
 
 ### Environment Variables
 
-| Variable | Scope | Required | Description |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Browser + Server | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + Server | Yes | Supabase anonymous/publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only | Optional | Service role key for admin scripts |
-| `GEMINI_API_KEY` | Server only | Optional | Google Gemini API key for `/api/suggest` |
-| `NEXT_PUBLIC_SITE_URL` | Browser + Server | Yes | Production URL for share links |
+| Variable                        | Scope            | Required | Description                              |
+| ------------------------------- | ---------------- | -------- | ---------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Browser + Server | Yes      | Supabase project URL                     |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + Server | Yes      | Supabase anonymous/publishable key       |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Server only      | Optional | Service role key for admin scripts       |
+| `GEMINI_API_KEY`                | Server only      | Optional | Google Gemini API key for `/api/suggest` |
+| `NEXT_PUBLIC_SITE_URL`          | Browser + Server | Yes      | Production URL for share links           |
 
 ---
 

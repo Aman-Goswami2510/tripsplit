@@ -1,15 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Shield,
-  UserMinus,
-  UserCheck,
-  History,
-  UserPlus,
-  Settings,
-} from 'lucide-react';
+import { Shield, UserMinus, UserCheck, History, UserPlus, Settings } from 'lucide-react';
 import { getTripDayNumber } from '@/lib/finance';
+import { formatIstTime } from '@/lib/format';
 import type { ActivityLogRow, Trip, TripMember } from '@/lib/supabase/types';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -52,10 +46,7 @@ export function MembersTab({
   const [editTripOpen, setEditTripOpen] = React.useState(false);
   const [tripName, setTripName] = React.useState(trip.name);
 
-  const memberMap = React.useMemo(
-    () => new Map(members.map((m) => [m.id, m])),
-    [members]
-  );
+  const memberMap = React.useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
   const handleToggleRole = async (m: TripMember) => {
     const nextRole = m.role === 'admin' ? 'member' : 'admin';
@@ -155,43 +146,25 @@ export function MembersTab({
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm">{m.display_name}</span>
                     {m.id === currentMember?.id && <Badge variant="default">You</Badge>}
-                    <Badge variant={m.role === 'admin' ? 'warning' : 'secondary'}>
-                      {m.role}
-                    </Badge>
-                    {leftDay !== null && (
-                      <Badge variant="destructive">Left Day {leftDay}</Badge>
-                    )}
+                    <Badge variant={m.role === 'admin' ? 'warning' : 'secondary'}>{m.role}</Badge>
+                    {leftDay !== null && <Badge variant="destructive">Left Day {leftDay}</Badge>}
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Joined Day {joinedDay}
-                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Joined Day {joinedDay}</p>
                 </div>
 
                 {isAdmin && !isClosed && (
                   <div className="flex items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleToggleRole(m)}
-                    >
+                    <Button size="sm" variant="outline" onClick={() => handleToggleRole(m)}>
                       <Shield className="h-3.5 w-3.5" />
                       {m.role === 'admin' ? 'Demote' : 'Make Admin'}
                     </Button>
                     {m.left_at === null ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setLeavingMember(m)}
-                      >
+                      <Button size="sm" variant="ghost" onClick={() => setLeavingMember(m)}>
                         <UserMinus className="h-3.5 w-3.5 text-destructive" />
                         Mark left
                       </Button>
                     ) : (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleReactivate(m)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => handleReactivate(m)}>
                         <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
                         Reactivate
                       </Button>
@@ -219,7 +192,7 @@ export function MembersTab({
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {activities.map((a) => {
                 const actor = a.actor_member_id
-                  ? memberMap.get(a.actor_member_id)?.display_name ?? 'Member'
+                  ? (memberMap.get(a.actor_member_id)?.display_name ?? 'Member')
                   : 'System';
                 return (
                   <div
@@ -233,11 +206,7 @@ export function MembersTab({
                       </span>
                     </div>
                     <span className="text-[11px] text-muted-foreground shrink-0">
-                      {new Date(a.created_at).toLocaleTimeString('en-IN', {
-                        timeZone: 'Asia/Kolkata',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatIstTime(a.created_at)}
                     </span>
                   </div>
                 );

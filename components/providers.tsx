@@ -67,8 +67,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const saved = localStorage.getItem('tripsplit_theme');
     const prefersDark =
-      saved === 'dark' ||
-      (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
     queueMicrotask(() => setDark(prefersDark));
     document.documentElement.classList.toggle('dark', prefersDark);
 
@@ -131,7 +130,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
                       )}
                     >
                       {t.type === 'success' && (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" strokeWidth={1.75} />
+                        <CheckCircle2
+                          className="h-4 w-4 text-emerald-600 shrink-0"
+                          strokeWidth={1.75}
+                        />
                       )}
                       {t.type === 'error' && (
                         <AlertCircle className="h-4 w-4 text-red-600 shrink-0" strokeWidth={1.75} />

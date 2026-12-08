@@ -47,7 +47,11 @@ describe('Splitting algorithms (largest-remainder & exact)', () => {
   it('validates exact splits (exact, under, over)', () => {
     expect(validateExact(1000, { a: 600, b: 400 })).toEqual({ valid: true, sum: 1000, diff: 0 });
     expect(validateExact(1000, { a: 600, b: 300 })).toEqual({ valid: false, sum: 900, diff: 100 });
-    expect(validateExact(1000, { a: 600, b: 500 })).toEqual({ valid: false, sum: 1100, diff: -100 });
+    expect(validateExact(1000, { a: 600, b: 500 })).toEqual({
+      valid: false,
+      sum: 1100,
+      diff: -100,
+    });
   });
 
   it('computes percent and shares splits with exact sum', () => {
@@ -62,9 +66,27 @@ describe('Splitting algorithms (largest-remainder & exact)', () => {
 
 describe('Eligibility: late joiner & early leaver', () => {
   const members: FinanceMember[] = [
-    { id: 'aman', display_name: 'Aman', role: 'admin', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-    { id: 'riya', display_name: 'Riya', role: 'member', joined_at: '2026-12-01T08:00:00+05:30', left_at: '2026-12-03T10:00:00+05:30' },
-    { id: 'neha', display_name: 'Neha', role: 'member', joined_at: '2026-12-04T09:00:00+05:30', left_at: null },
+    {
+      id: 'aman',
+      display_name: 'Aman',
+      role: 'admin',
+      joined_at: '2026-12-01T08:00:00+05:30',
+      left_at: null,
+    },
+    {
+      id: 'riya',
+      display_name: 'Riya',
+      role: 'member',
+      joined_at: '2026-12-01T08:00:00+05:30',
+      left_at: '2026-12-03T10:00:00+05:30',
+    },
+    {
+      id: 'neha',
+      display_name: 'Neha',
+      role: 'member',
+      joined_at: '2026-12-04T09:00:00+05:30',
+      left_at: null,
+    },
   ];
 
   it('excludes late joiner before joined_at and includes after', () => {
@@ -89,9 +111,27 @@ describe('Eligibility: late joiner & early leaver', () => {
 describe('Balances & Settlement Simplifier', () => {
   it('handles payer in split (no self-debt) and subset splits', () => {
     const members: FinanceMember[] = [
-      { id: 'a', display_name: 'A', role: 'admin', joined_at: '2026-12-01T00:00:00Z', left_at: null },
-      { id: 'b', display_name: 'B', role: 'member', joined_at: '2026-12-01T00:00:00Z', left_at: null },
-      { id: 'c', display_name: 'C', role: 'member', joined_at: '2026-12-01T00:00:00Z', left_at: null },
+      {
+        id: 'a',
+        display_name: 'A',
+        role: 'admin',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
+      {
+        id: 'b',
+        display_name: 'B',
+        role: 'member',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
+      {
+        id: 'c',
+        display_name: 'C',
+        role: 'member',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
     ];
     const expenses: FinanceExpense[] = [
       {
@@ -138,24 +178,63 @@ describe('Balances & Settlement Simplifier', () => {
 
   it('collapses circular debts A->B->C->A to zero transfers', () => {
     const members: FinanceMember[] = [
-      { id: 'a', display_name: 'A', role: 'admin', joined_at: '2026-12-01T00:00:00Z', left_at: null },
-      { id: 'b', display_name: 'B', role: 'member', joined_at: '2026-12-01T00:00:00Z', left_at: null },
-      { id: 'c', display_name: 'C', role: 'member', joined_at: '2026-12-01T00:00:00Z', left_at: null },
+      {
+        id: 'a',
+        display_name: 'A',
+        role: 'admin',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
+      {
+        id: 'b',
+        display_name: 'B',
+        role: 'member',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
+      {
+        id: 'c',
+        display_name: 'C',
+        role: 'member',
+        joined_at: '2026-12-01T00:00:00Z',
+        left_at: null,
+      },
     ];
     const expenses: FinanceExpense[] = [
       {
-        id: 'e1', title: 'A pays for B', amount_minor: 500, category: 'food',
-        expense_at: '2026-12-01T01:00:00Z', paid_by: 'a', split_type: 'exact', is_fixed: false, status: 'confirmed',
+        id: 'e1',
+        title: 'A pays for B',
+        amount_minor: 500,
+        category: 'food',
+        expense_at: '2026-12-01T01:00:00Z',
+        paid_by: 'a',
+        split_type: 'exact',
+        is_fixed: false,
+        status: 'confirmed',
         participants: [{ member_id: 'b', share_minor: 500, explicit_override: false }],
       },
       {
-        id: 'e2', title: 'B pays for C', amount_minor: 500, category: 'food',
-        expense_at: '2026-12-01T02:00:00Z', paid_by: 'b', split_type: 'exact', is_fixed: false, status: 'confirmed',
+        id: 'e2',
+        title: 'B pays for C',
+        amount_minor: 500,
+        category: 'food',
+        expense_at: '2026-12-01T02:00:00Z',
+        paid_by: 'b',
+        split_type: 'exact',
+        is_fixed: false,
+        status: 'confirmed',
         participants: [{ member_id: 'c', share_minor: 500, explicit_override: false }],
       },
       {
-        id: 'e3', title: 'C pays for A', amount_minor: 500, category: 'food',
-        expense_at: '2026-12-01T03:00:00Z', paid_by: 'c', split_type: 'exact', is_fixed: false, status: 'confirmed',
+        id: 'e3',
+        title: 'C pays for A',
+        amount_minor: 500,
+        category: 'food',
+        expense_at: '2026-12-01T03:00:00Z',
+        paid_by: 'c',
+        split_type: 'exact',
+        is_fixed: false,
+        status: 'confirmed',
         participants: [{ member_id: 'a', share_minor: 500, explicit_override: false }],
       },
     ];
@@ -190,10 +269,34 @@ describe('Balances & Settlement Simplifier', () => {
 
   it('matches the exact Rajasthan Demo Scenario assertions', () => {
     const members: FinanceMember[] = [
-      { id: 'aman', display_name: 'Aman', role: 'admin', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-      { id: 'riya', display_name: 'Riya', role: 'member', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-      { id: 'karan', display_name: 'Karan', role: 'member', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-      { id: 'neha', display_name: 'Neha', role: 'member', joined_at: '2026-12-04T09:00:00+05:30', left_at: null },
+      {
+        id: 'aman',
+        display_name: 'Aman',
+        role: 'admin',
+        joined_at: '2026-12-01T08:00:00+05:30',
+        left_at: null,
+      },
+      {
+        id: 'riya',
+        display_name: 'Riya',
+        role: 'member',
+        joined_at: '2026-12-01T08:00:00+05:30',
+        left_at: null,
+      },
+      {
+        id: 'karan',
+        display_name: 'Karan',
+        role: 'member',
+        joined_at: '2026-12-01T08:00:00+05:30',
+        left_at: null,
+      },
+      {
+        id: 'neha',
+        display_name: 'Neha',
+        role: 'member',
+        joined_at: '2026-12-04T09:00:00+05:30',
+        left_at: null,
+      },
     ];
 
     const hotelShares = splitEqual(900000, ['aman', 'riya', 'karan']);
@@ -206,19 +309,52 @@ describe('Balances & Settlement Simplifier', () => {
 
     const expenses: FinanceExpense[] = [
       {
-        id: 'hotel', title: 'Jaipur Hotel', amount_minor: 900000, category: 'stay',
-        expense_at: '2026-12-01T14:00:00+05:30', paid_by: 'aman', split_type: 'equal', is_fixed: true, status: 'confirmed',
-        participants: Object.entries(hotelShares).map(([member_id, share_minor]) => ({ member_id, share_minor, explicit_override: false })),
+        id: 'hotel',
+        title: 'Jaipur Hotel',
+        amount_minor: 900000,
+        category: 'stay',
+        expense_at: '2026-12-01T14:00:00+05:30',
+        paid_by: 'aman',
+        split_type: 'equal',
+        is_fixed: true,
+        status: 'confirmed',
+        participants: Object.entries(hotelShares).map(([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+          explicit_override: false,
+        })),
       },
       {
-        id: 'dinner', title: 'Jaipur Dinner', amount_minor: 240000, category: 'food',
-        expense_at: '2026-12-02T20:00:00+05:30', paid_by: 'riya', split_type: 'equal', is_fixed: false, status: 'confirmed',
-        participants: Object.entries(dinnerShares).map(([member_id, share_minor]) => ({ member_id, share_minor, explicit_override: false })),
+        id: 'dinner',
+        title: 'Jaipur Dinner',
+        amount_minor: 240000,
+        category: 'food',
+        expense_at: '2026-12-02T20:00:00+05:30',
+        paid_by: 'riya',
+        split_type: 'equal',
+        is_fixed: false,
+        status: 'confirmed',
+        participants: Object.entries(dinnerShares).map(([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+          explicit_override: false,
+        })),
       },
       {
-        id: 'scooter', title: 'Scooter Rental', amount_minor: 120000, category: 'transport',
-        expense_at: '2026-12-04T14:00:00+05:30', paid_by: 'karan', split_type: 'equal', is_fixed: false, status: 'confirmed',
-        participants: Object.entries(scooterShares).map(([member_id, share_minor]) => ({ member_id, share_minor, explicit_override: false })),
+        id: 'scooter',
+        title: 'Scooter Rental',
+        amount_minor: 120000,
+        category: 'transport',
+        expense_at: '2026-12-04T14:00:00+05:30',
+        paid_by: 'karan',
+        split_type: 'equal',
+        is_fixed: false,
+        status: 'confirmed',
+        participants: Object.entries(scooterShares).map(([member_id, share_minor]) => ({
+          member_id,
+          share_minor,
+          explicit_override: false,
+        })),
       },
     ];
 
@@ -242,13 +378,32 @@ describe('Balances & Settlement Simplifier', () => {
 
   it('supports admin explicit override for ineligible members', () => {
     const members: FinanceMember[] = [
-      { id: 'aman', display_name: 'Aman', role: 'admin', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-      { id: 'neha', display_name: 'Neha', role: 'member', joined_at: '2026-12-04T09:00:00+05:30', left_at: null },
+      {
+        id: 'aman',
+        display_name: 'Aman',
+        role: 'admin',
+        joined_at: '2026-12-01T08:00:00+05:30',
+        left_at: null,
+      },
+      {
+        id: 'neha',
+        display_name: 'Neha',
+        role: 'member',
+        joined_at: '2026-12-04T09:00:00+05:30',
+        left_at: null,
+      },
     ];
     const expenses: FinanceExpense[] = [
       {
-        id: 'e1', title: 'Pre-trip group gear', amount_minor: 1000, category: 'other',
-        expense_at: '2026-12-01T10:00:00+05:30', paid_by: 'aman', split_type: 'equal', is_fixed: false, status: 'confirmed',
+        id: 'e1',
+        title: 'Pre-trip group gear',
+        amount_minor: 1000,
+        category: 'other',
+        expense_at: '2026-12-01T10:00:00+05:30',
+        paid_by: 'aman',
+        split_type: 'equal',
+        is_fixed: false,
+        status: 'confirmed',
         participants: [
           { member_id: 'aman', share_minor: 500, explicit_override: false },
           { member_id: 'neha', share_minor: 500, explicit_override: true },

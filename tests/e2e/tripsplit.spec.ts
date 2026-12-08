@@ -45,7 +45,9 @@ test.describe('TripSplit E2E', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('Demo trip loads Rajasthan scenario with exact balances and 3 settlements', async ({ page }) => {
+  test('Demo trip loads Rajasthan scenario with exact balances and 3 settlements', async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -56,7 +58,9 @@ test.describe('TripSplit E2E', () => {
     await page.getByRole('button', { name: /Try demo trip/i }).click();
 
     await page.waitForURL(/\/trip\/[0-9a-f-]+/);
-    await expect(page.getByRole('main').getByRole('heading', { name: 'Rajasthan Trip' })).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('heading', { name: 'Rajasthan Trip' })
+    ).toBeVisible();
 
     // Check Route stops
     await expect(page.getByRole('heading', { name: 'Delhi', exact: true })).toBeVisible();
@@ -118,12 +122,20 @@ test.describe('TripSplit E2E', () => {
     await guestPage.getByLabel('Your Display Name').fill('Neha');
     await guestPage.getByRole('button', { name: /Join Trip/i }).click();
     await guestPage.waitForURL(tripUrl);
-    await expect(guestPage.getByRole('main').getByRole('heading', { name: 'Goa E2E Trip' })).toBeVisible();
+    await expect(
+      guestPage.getByRole('main').getByRole('heading', { name: 'Goa E2E Trip' })
+    ).toBeVisible();
 
     // 3. Admin inserts middle stop & changes mode
-    await adminPage.getByRole('button', { name: /Insert stop here/i }).first().click();
+    await adminPage
+      .getByRole('button', { name: /Insert stop here/i })
+      .first()
+      .click();
     await adminPage.getByLabel('Place / Stop Name').fill('Pune');
-    await adminPage.getByRole('dialog').getByRole('button', { name: 'Add Stop', exact: true }).click();
+    await adminPage
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Add Stop', exact: true })
+      .click();
     await expect(adminPage.getByRole('heading', { name: 'Pune', exact: true })).toBeVisible();
 
     await adminPage
@@ -132,7 +144,9 @@ test.describe('TripSplit E2E', () => {
       .click();
 
     // Guest sees Pune without manual refresh
-    await expect(guestPage.getByRole('heading', { name: 'Pune', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(guestPage.getByRole('heading', { name: 'Pune', exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // 4. Concurrent edit conflict test on Pune stop
     await adminPage.getByRole('button', { name: /Edit Pune/i }).click();
@@ -144,9 +158,7 @@ test.describe('TripSplit E2E', () => {
 
     await guestPage.getByLabel('Notes (optional)').fill('Guest stale edit');
     await guestPage.getByRole('button', { name: /Save Changes/i }).click();
-    await expect(
-      guestPage.getByText(/Someone just changed this item/i)
-    ).toBeVisible();
+    await expect(guestPage.getByText(/Someone just changed this item/i)).toBeVisible();
     await guestPage.getByRole('button', { name: /Reload latest/i }).click();
 
     // 5. Admin adds expense & Guest sees it in realtime

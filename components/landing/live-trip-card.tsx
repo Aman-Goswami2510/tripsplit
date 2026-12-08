@@ -15,10 +15,34 @@ import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion';
 import { useStoryClock } from './story-clock';
 
 const DEMO_MEMBERS: FinanceMember[] = [
-  { id: 'aman', display_name: 'Aman', role: 'admin', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-  { id: 'riya', display_name: 'Riya', role: 'member', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-  { id: 'karan', display_name: 'Karan', role: 'member', joined_at: '2026-12-01T08:00:00+05:30', left_at: null },
-  { id: 'neha', display_name: 'Neha', role: 'member', joined_at: '2026-12-04T09:00:00+05:30', left_at: null },
+  {
+    id: 'aman',
+    display_name: 'Aman',
+    role: 'admin',
+    joined_at: '2026-12-01T08:00:00+05:30',
+    left_at: null,
+  },
+  {
+    id: 'riya',
+    display_name: 'Riya',
+    role: 'member',
+    joined_at: '2026-12-01T08:00:00+05:30',
+    left_at: null,
+  },
+  {
+    id: 'karan',
+    display_name: 'Karan',
+    role: 'member',
+    joined_at: '2026-12-01T08:00:00+05:30',
+    left_at: null,
+  },
+  {
+    id: 'neha',
+    display_name: 'Neha',
+    role: 'member',
+    joined_at: '2026-12-04T09:00:00+05:30',
+    left_at: null,
+  },
 ];
 
 function formatWithThinSpaceAndMinus(minor: number): string {
@@ -152,9 +176,7 @@ export function LiveTripCard() {
               Live Trip Preview
             </span>
           </div>
-          <h2 className="text-base font-bold tracking-[-0.01em] mt-0.5">
-            Rajasthan Trip · 6 Days
-          </h2>
+          <h2 className="text-base font-bold tracking-[-0.01em] mt-0.5">Rajasthan Trip · 6 Days</h2>
         </div>
 
         <AnimatePresence>
@@ -200,9 +222,15 @@ export function LiveTripCard() {
                   <span className="font-semibold">{s.name}</span>
                   {s.mode && (
                     <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      {s.mode === 'Train' && <Train className="h-3 w-3 text-primary" strokeWidth={1.75} />}
-                      {s.mode === 'Cab' && <Car className="h-3 w-3 text-primary" strokeWidth={1.75} />}
-                      {s.mode === 'Bus' && <Bus className="h-3 w-3 text-primary" strokeWidth={1.75} />}
+                      {s.mode === 'Train' && (
+                        <Train className="h-3 w-3 text-primary" strokeWidth={1.75} />
+                      )}
+                      {s.mode === 'Cab' && (
+                        <Car className="h-3 w-3 text-primary" strokeWidth={1.75} />
+                      )}
+                      {s.mode === 'Bus' && (
+                        <Bus className="h-3 w-3 text-primary" strokeWidth={1.75} />
+                      )}
                       {s.mode}
                     </span>
                   )}
@@ -217,9 +245,7 @@ export function LiveTripCard() {
       {/* Live Balances */}
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">
-            Balances
-          </span>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">Balances</span>
           <span className="inline-flex items-center gap-1 text-[11px] truncate">
             <MessageSquare className="h-3 w-3 text-primary shrink-0" strokeWidth={1.75} />
             <span className="truncate">{storyCaption}</span>

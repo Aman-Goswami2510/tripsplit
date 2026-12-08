@@ -73,15 +73,21 @@ export function HeroBackdrop() {
       <div className="absolute inset-0">
         <div
           className="absolute -top-24 right-[4%] h-[480px] w-[480px] rounded-full opacity-25 dark:opacity-20"
-          style={{ background: 'radial-gradient(circle, rgba(13,148,136,0.45) 0%, transparent 70%)' }}
+          style={{
+            background: 'radial-gradient(circle, rgba(13,148,136,0.45) 0%, transparent 70%)',
+          }}
         />
         <div
           className="absolute top-36 right-[22%] h-[400px] w-[400px] rounded-full opacity-22 dark:opacity-15"
-          style={{ background: 'radial-gradient(circle, rgba(194,94,26,0.32) 0%, transparent 70%)' }}
+          style={{
+            background: 'radial-gradient(circle, rgba(194,94,26,0.32) 0%, transparent 70%)',
+          }}
         />
         <div
           className="absolute top-8 left-[12%] h-[360px] w-[360px] rounded-full opacity-18 dark:opacity-12"
-          style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.32) 0%, transparent 70%)' }}
+          style={{
+            background: 'radial-gradient(circle, rgba(56,189,248,0.32) 0%, transparent 70%)',
+          }}
         />
       </div>
 
@@ -149,7 +155,14 @@ export function HeroBackdrop() {
           )}
 
           {nehaVisible && (
-            <circle cx="385" cy="155" r="11" stroke="#c25e1a" strokeWidth="1.5" strokeOpacity="0.6" />
+            <circle
+              cx="385"
+              cy="155"
+              r="11"
+              stroke="#c25e1a"
+              strokeWidth="1.5"
+              strokeOpacity="0.6"
+            />
           )}
         </svg>
       </div>

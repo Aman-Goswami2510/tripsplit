@@ -8,7 +8,11 @@ const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 export function getTripDayNumber(isoTimestamp: string, tripStartDate: string): number {
   const expMs = new Date(isoTimestamp).getTime() + IST_OFFSET_MS;
   const expDate = new Date(expMs);
-  const expUtcMidnight = Date.UTC(expDate.getUTCFullYear(), expDate.getUTCMonth(), expDate.getUTCDate());
+  const expUtcMidnight = Date.UTC(
+    expDate.getUTCFullYear(),
+    expDate.getUTCMonth(),
+    expDate.getUTCDate()
+  );
 
   const [y, m, d] = tripStartDate.split('-').map(Number);
   const startUtcMidnight = Date.UTC(y, m - 1, d);

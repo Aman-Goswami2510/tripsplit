@@ -4,12 +4,7 @@ import * as React from 'react';
 import { m } from 'motion/react';
 import { ArrowRight, ChevronDown, ChevronUp, Scale, CheckCircle2 } from 'lucide-react';
 import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion';
-import {
-  computeBalances,
-  simplifyDebts,
-  formatMoney,
-  type FinanceExpense,
-} from '@/lib/finance';
+import { computeBalances, simplifyDebts, formatMoney, type FinanceExpense } from '@/lib/finance';
 import type { Trip, TripExpense, TripMember } from '@/lib/supabase/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -54,10 +49,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
     () => Math.max(1, ...balances.map((b) => Math.abs(b.net_minor))),
     [balances]
   );
-  const memberMap = React.useMemo(
-    () => new Map(members.map((m) => [m.id, m])),
-    [members]
-  );
+  const memberMap = React.useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
   return (
     <div className="space-y-6">
@@ -114,8 +106,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
           const relatedExpenses = financeExpenses.filter(
             (e) =>
               e.status === 'confirmed' &&
-              (e.paid_by === b.member_id ||
-                e.participants.some((p) => p.member_id === b.member_id))
+              (e.paid_by === b.member_id || e.participants.some((p) => p.member_id === b.member_id))
           );
 
           return (
@@ -129,9 +120,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-base">{b.display_name}</span>
                     <Badge
-                      variant={
-                        isPositive ? 'success' : isNegative ? 'destructive' : 'secondary'
-                      }
+                      variant={isPositive ? 'success' : isNegative ? 'destructive' : 'secondary'}
                     >
                       {isPositive
                         ? `Gets back ${formatMoney(b.net_minor, trip.base_currency)}`
@@ -186,7 +175,9 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                         width: '50%',
                       }}
                       className={`absolute top-0 bottom-0 ${
-                        isPositive ? 'bg-emerald-600 rounded-r-full' : 'bg-destructive rounded-l-full'
+                        isPositive
+                          ? 'bg-emerald-600 rounded-r-full'
+                          : 'bg-destructive rounded-l-full'
                       }`}
                     />
                   )}

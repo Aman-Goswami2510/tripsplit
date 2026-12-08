@@ -216,7 +216,11 @@ export default function LandingPage() {
                 aria-label="Toggle dark mode"
                 className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-border bg-card/80 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
               >
-                {dark ? <Sun className="h-4 w-4" strokeWidth={1.75} /> : <Moon className="h-4 w-4" strokeWidth={1.75} />}
+                {dark ? (
+                  <Sun className="h-4 w-4" strokeWidth={1.75} />
+                ) : (
+                  <Moon className="h-4 w-4" strokeWidth={1.75} />
+                )}
               </button>
             </div>
           </div>
@@ -296,7 +300,9 @@ export default function LandingPage() {
                     </span>
                   </Button>
                 </div>
-                <p className="text-[11px] text-muted-foreground">No sign-up needed · Instant copy of the Rajasthan Trip</p>
+                <p className="text-[11px] text-muted-foreground">
+                  No sign-up needed · Instant copy of the Rajasthan Trip
+                </p>
 
                 <form onSubmit={handleJoin} className="flex gap-2 pt-2 border-t border-border/70">
                   <div className="relative flex-1">
@@ -351,14 +357,18 @@ export default function LandingPage() {
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground truncate">
                             <span className="flex items-center gap-0.5 truncate">
-                              <MapPin className="h-2.5 w-2.5" strokeWidth={1.75} /> {t.origin} → {t.destination}
+                              <MapPin className="h-2.5 w-2.5" strokeWidth={1.75} /> {t.origin} →{' '}
+                              {t.destination}
                             </span>
                             <span className="flex items-center gap-0.5 shrink-0">
                               <Calendar className="h-2.5 w-2.5" strokeWidth={1.75} /> {t.start_date}
                             </span>
                           </div>
                         </div>
-                        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1" strokeWidth={1.75} />
+                        <ArrowRight
+                          className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1"
+                          strokeWidth={1.75}
+                        />
                       </button>
                     ))}
                   </div>

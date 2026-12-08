@@ -147,10 +147,7 @@ export function ExpensesTab({
   // Delete confirm
   const [confirmDelete, setConfirmDelete] = React.useState<TripExpense | null>(null);
 
-  const memberMap = React.useMemo(
-    () => new Map(members.map((m) => [m.id, m])),
-    [members]
-  );
+  const memberMap = React.useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
   const expenseAtIso = React.useMemo(() => {
     const d = new Date(expenseAtLocal);
@@ -258,7 +255,11 @@ export function ExpensesTab({
 
   const computedSplit = React.useMemo(() => {
     if (activeParticipantIds.length === 0 || amountMinor <= 0) {
-      return { shares: {} as Record<string, number>, valid: false, message: 'Select at least 1 participant' };
+      return {
+        shares: {} as Record<string, number>,
+        valid: false,
+        message: 'Select at least 1 participant',
+      };
     }
     if (splitType === 'equal') {
       const shares = splitEqual(amountMinor, activeParticipantIds);
@@ -519,7 +520,11 @@ export function ExpensesTab({
         <div>
           <h2 className="text-lg font-bold tracking-tight">Expenses</h2>
           <p className="text-xs text-muted-foreground">
-            Confirmed total: <strong className="text-foreground">{formatMoney(confirmedTotal, trip.base_currency)}</strong> ({confirmedCosts.length} items)
+            Confirmed total:{' '}
+            <strong className="text-foreground">
+              {formatMoney(confirmedTotal, trip.base_currency)}
+            </strong>{' '}
+            ({confirmedCosts.length} items)
           </p>
         </div>
         {!isClosed && (
@@ -533,7 +538,10 @@ export function ExpensesTab({
       {/* Search & Filters */}
       <div className="grid gap-2 sm:grid-cols-4">
         <div className="relative sm:col-span-2">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+          <Search
+            className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"
+            strokeWidth={1.75}
+          />
           <Input
             ref={searchInputRef}
             aria-label="Search expenses"
@@ -612,7 +620,8 @@ export function ExpensesTab({
       {confirmedCosts.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No confirmed expenses match your filters. Tap <strong>Add Expense</strong> to log one in seconds.
+            No confirmed expenses match your filters. Tap <strong>Add Expense</strong> to log one in
+            seconds.
           </CardContent>
         </Card>
       ) : (
@@ -642,7 +651,10 @@ export function ExpensesTab({
         <form onSubmit={handleSave} className="space-y-4">
           {/* Big Amount Input */}
           <div className="rounded-2xl border border-border bg-muted/40 p-4 text-center">
-            <label htmlFor="exp-amount" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label
+              htmlFor="exp-amount"
+              className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
+            >
               Amount ({currencyCfg.code})
             </label>
             <div className="mt-1 flex items-center justify-center gap-1">
@@ -938,7 +950,10 @@ export function ExpensesTab({
               </select>
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="exp-receipt" className="text-xs font-semibold flex items-center gap-1">
+              <label
+                htmlFor="exp-receipt"
+                className="text-xs font-semibold flex items-center gap-1"
+              >
                 <Paperclip className="h-3.5 w-3.5" /> Receipt image (optional)
               </label>
               <Input
@@ -1022,67 +1037,81 @@ function ExpenseCard({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ layout: PHYSICAL_SPRING, duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+      transition={{
+        layout: PHYSICAL_SPRING,
+        duration: MOTION_DURATION.base,
+        ease: MOTION_EASE.enter,
+      }}
     >
       <Card className="transition-shadow hover:shadow-md">
-      <CardContent className="p-4 flex items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Icon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-bold text-sm truncate">{exp.title}</span>
-              <Badge variant="secondary" className="text-[10px]">
-                Day {dayNum}
-              </Badge>
-              {exp.is_fixed && (
-                <Badge variant="outline" className="text-[10px]">
-                  Fixed
-                </Badge>
-              )}
-              {hasOverride && (
-                <Badge variant="warning" className="text-[10px]">
-                  <ShieldAlert className="h-2.5 w-2.5" /> Override
-                </Badge>
-              )}
+        <CardContent className="p-4 flex items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Icon className="h-5 w-5" />
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Paid by <strong className="text-foreground">{payer}</strong> · Split{' '}
-              {(exp.expense_participants ?? []).length} ways ({exp.split_type})
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-bold text-sm truncate">{exp.title}</span>
+                <Badge variant="secondary" className="text-[10px]">
+                  Day {dayNum}
+                </Badge>
+                {exp.is_fixed && (
+                  <Badge variant="outline" className="text-[10px]">
+                    Fixed
+                  </Badge>
+                )}
+                {hasOverride && (
+                  <Badge variant="warning" className="text-[10px]">
+                    <ShieldAlert className="h-2.5 w-2.5" /> Override
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Paid by <strong className="text-foreground">{payer}</strong> · Split{' '}
+                {(exp.expense_participants ?? []).length} ways ({exp.split_type})
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="text-right">
-            <div className="money-tabular text-sm font-bold">
-              {formatMoney(exp.amount_minor, currency)}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="text-right">
+              <div className="money-tabular text-sm font-bold">
+                {formatMoney(exp.amount_minor, currency)}
+              </div>
+              {onConfirm && (
+                <Button
+                  size="sm"
+                  variant="default"
+                  className="mt-1 h-7 text-[11px]"
+                  onClick={onConfirm}
+                >
+                  <CheckCircle2 className="h-3 w-3" /> Confirm
+                </Button>
+              )}
             </div>
-            {onConfirm && (
-              <Button size="sm" variant="default" className="mt-1 h-7 text-[11px]" onClick={onConfirm}>
-                <CheckCircle2 className="h-3 w-3" /> Confirm
-              </Button>
+            {canEdit && (
+              <div className="flex items-center">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={onEdit}
+                  aria-label={`Edit ${exp.title}`}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={onDelete}
+                  aria-label={`Delete ${exp.title}`}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
             )}
           </div>
-          {canEdit && (
-            <div className="flex items-center">
-              <Button size="icon" variant="ghost" onClick={onEdit} aria-label={`Edit ${exp.title}`}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={onDelete}
-                aria-label={`Delete ${exp.title}`}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
     </m.div>
   );
 }

@@ -1,12 +1,6 @@
 export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'JPY';
 
-export type ExpenseCategory =
-  | 'stay'
-  | 'food'
-  | 'transport'
-  | 'activities'
-  | 'shopping'
-  | 'other';
+export type ExpenseCategory = 'stay' | 'food' | 'transport' | 'activities' | 'shopping' | 'other';
 
 export type SplitType = 'equal' | 'exact' | 'percent' | 'shares';
 export type ExpenseStatus = 'planned' | 'confirmed';

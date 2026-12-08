@@ -3,6 +3,7 @@
 ## 1. Colour Tokens (10-Step Tinted Cool-Slate Neutrals + Teal Primary)
 
 ### Light Mode
+
 - **Background**: `#f6f7f5` (warm-neutral canvas)
 - **Surface (Card)**: `#ffffff`
 - **Muted Surface**: `#eef1ef`
@@ -13,6 +14,7 @@
 - **Negative Money**: `#b4412f` on `rgba(180, 65, 47, 0.09)`
 
 ### Dark Mode (Designed independently, elevated surfaces lighten with depth)
+
 - **Background**: `#091119`
 - **Elevated Surface 1 (Card)**: `#101b26`
 - **Elevated Surface 2 (Raised)**: `#162432`
@@ -22,18 +24,21 @@
 - **Negative Money**: `#f87171` on `rgba(248, 113, 113, 0.12)`
 
 ## 2. Typography
+
 - **Font Family**: `Plus Jakarta Sans` (`next/font/google`, `display: 'swap'`, `adjustFontFallback: true`)
 - **Headings**: `text-wrap: balance`, weight `700`, tight tracking `-0.02em`
 - **Body**: `16px / 1.6`, `text-wrap: pretty`
 - **Money**: `font-variant-numeric: tabular-nums`, thin space after `₹` (`₹\u2009`), proper minus `−` (`U+2212`)
 
 ## 3. Spacing & Radius Scale (4px Base Grid)
+
 - **Inputs & Chips**: `8px` (`rounded-lg`)
 - **Buttons**: `12px` (`rounded-xl`)
 - **Cards & Sheets**: `16px` (`rounded-2xl`)
 - **Hero Live-Trip Card**: `24px` (`rounded-3xl`)
 
 ## 4. Elevation & Restrained Glassmorphism
+
 - **Flat**: `1px` hairline border, no shadow
 - **Raised**: `0 1px 2px rgba(13, 61, 56, 0.06)`
 - **Floating (`.glass`)**: `blur(16px) saturate(140%)`, `inset 0 1px 0 rgba(255,255,255,0.7)`, `0 12px 32px rgba(13, 61, 56, 0.08)` (used ONLY on sticky header, hero card, create/join card, mobile tab bar)
@@ -41,6 +46,7 @@
 - **Fallback**: Solid `var(--card)` when `backdrop-filter` is unsupported or `prefers-reduced-transparency: reduce` is set.
 
 ## 5. Motion Tokens (`/lib/motion.ts`)
+
 - **Durations**: `instant` 90ms, `fast` 160ms, `base` 240ms, `slow` 400ms, `scene` 700ms
 - **Easings**: `standard [0.2, 0, 0, 1]`, `enter [0, 0, 0, 1]`, `exit [0.3, 0, 1, 1]`
 - **Physical Spring**: `{ stiffness: 380, damping: 32, mass: 0.9 }`

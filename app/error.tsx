@@ -20,7 +20,7 @@ export default function GlobalError({
         <h2 className="text-xl font-bold tracking-[-0.02em]">Couldn&apos;t load this view</h2>
         <p className="text-sm text-muted-foreground">
           {error.message ||
-            "Your connection may have dropped or the request timed out. Your saved trip data is safe — try reloading."}
+            'Your connection may have dropped or the request timed out. Your saved trip data is safe — try reloading.'}
         </p>
         <div className="flex items-center justify-center gap-2.5 pt-1">
           <Button onClick={reset}>

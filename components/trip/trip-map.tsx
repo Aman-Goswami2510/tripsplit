@@ -17,7 +17,9 @@ export default function TripMap({ stops }: TripMapProps) {
     () =>
       [...stops]
         .sort((a, b) => a.position - b.position)
-        .filter((s): s is TripStop & { lat: number; lng: number } => s.lat !== null && s.lng !== null),
+        .filter(
+          (s): s is TripStop & { lat: number; lng: number } => s.lat !== null && s.lng !== null
+        ),
     [stops]
   );
 

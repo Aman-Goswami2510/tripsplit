@@ -44,7 +44,11 @@ import { SummaryTab } from '@/components/trip/summary-tab';
 
 type TabKey = 'route' | 'expenses' | 'balances' | 'members' | 'summary';
 
-const NAV_ITEMS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
+const NAV_ITEMS: {
+  key: TabKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}[] = [
   { key: 'route', label: 'Route', icon: Map },
   { key: 'expenses', label: 'Expenses', icon: Receipt },
   { key: 'balances', label: 'Balances', icon: Scale },
@@ -121,83 +125,94 @@ function TripWorkspaceInner() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const loadAll = React.useCallback(async (clearConflict = false) => {
-    if (!tripId) return;
-    try {
-      const uid = await ensureAnonymousSession();
-      setUserId(uid);
-      const supabase = createClient();
-
-      const [tripRes, memRes, stopRes, expRes, setRes, actRes] = await Promise.all([
-        supabase.from('trips').select('*').eq('id', tripId).single(),
-        supabase.from('members').select('*').eq('trip_id', tripId).order('joined_at', { ascending: true }),
-        supabase.from('stops').select('*').eq('trip_id', tripId).order('position', { ascending: true }),
-        supabase
-          .from('expenses')
-          .select('*, expense_participants(*)')
-          .eq('trip_id', tripId)
-          .order('expense_at', { ascending: false }),
-        supabase.from('settlements').select('*').eq('trip_id', tripId),
-        supabase
-          .from('activity_log')
-          .select('*')
-          .eq('trip_id', tripId)
-          .order('created_at', { ascending: false })
-          .limit(40),
-      ]);
-
-      if (tripRes.error || !tripRes.data) {
-        throw new Error(tripRes.error?.message ?? 'Trip not found or access denied');
-      }
-
-      const snapshot: CachedSnapshot = {
-        trip: tripRes.data as Trip,
-        members: (memRes.data ?? []) as TripMember[],
-        stops: (stopRes.data ?? []) as TripStop[],
-        expenses: (expRes.data ?? []) as TripExpense[],
-        settlements: (setRes.data ?? []) as SettlementRow[],
-        activities: (actRes.data ?? []) as ActivityLogRow[],
-      };
-
-      setTrip(snapshot.trip);
-      setMembers(snapshot.members);
-      setStops(snapshot.stops);
-      setExpenses(snapshot.expenses);
-      setSettlements(snapshot.settlements);
-      setActivities(snapshot.activities);
-      setErrorMsg(null);
-      setOfflineBanner(false);
-      if (clearConflict) setConflictBanner(false);
-
+  const loadAll = React.useCallback(
+    async (clearConflict = false) => {
+      if (!tripId) return;
       try {
-        localStorage.setItem(`tripsplit_cache_${tripId}`, JSON.stringify(snapshot));
-      } catch {
-        // Ignore storage quota errors
-      }
-    } catch (err) {
-      // Offline read fallback from last-loaded trip cache
-      try {
-        const raw = localStorage.getItem(`tripsplit_cache_${tripId}`);
-        if (raw) {
-          const cached = JSON.parse(raw) as CachedSnapshot;
-          setTrip(cached.trip);
-          setMembers(cached.members);
-          setStops(cached.stops);
-          setExpenses(cached.expenses);
-          setSettlements(cached.settlements);
-          setActivities(cached.activities);
-          setOfflineBanner(true);
-          setLoading(false);
-          return;
+        const uid = await ensureAnonymousSession();
+        setUserId(uid);
+        const supabase = createClient();
+
+        const [tripRes, memRes, stopRes, expRes, setRes, actRes] = await Promise.all([
+          supabase.from('trips').select('*').eq('id', tripId).single(),
+          supabase
+            .from('members')
+            .select('*')
+            .eq('trip_id', tripId)
+            .order('joined_at', { ascending: true }),
+          supabase
+            .from('stops')
+            .select('*')
+            .eq('trip_id', tripId)
+            .order('position', { ascending: true }),
+          supabase
+            .from('expenses')
+            .select('*, expense_participants(*)')
+            .eq('trip_id', tripId)
+            .order('expense_at', { ascending: false }),
+          supabase.from('settlements').select('*').eq('trip_id', tripId),
+          supabase
+            .from('activity_log')
+            .select('*')
+            .eq('trip_id', tripId)
+            .order('created_at', { ascending: false })
+            .limit(40),
+        ]);
+
+        if (tripRes.error || !tripRes.data) {
+          throw new Error(tripRes.error?.message ?? 'Trip not found or access denied');
         }
-      } catch {
-        // Ignore cache error
+
+        const snapshot: CachedSnapshot = {
+          trip: tripRes.data as Trip,
+          members: (memRes.data ?? []) as TripMember[],
+          stops: (stopRes.data ?? []) as TripStop[],
+          expenses: (expRes.data ?? []) as TripExpense[],
+          settlements: (setRes.data ?? []) as SettlementRow[],
+          activities: (actRes.data ?? []) as ActivityLogRow[],
+        };
+
+        setTrip(snapshot.trip);
+        setMembers(snapshot.members);
+        setStops(snapshot.stops);
+        setExpenses(snapshot.expenses);
+        setSettlements(snapshot.settlements);
+        setActivities(snapshot.activities);
+        setErrorMsg(null);
+        setOfflineBanner(false);
+        if (clearConflict) setConflictBanner(false);
+
+        try {
+          localStorage.setItem(`tripsplit_cache_${tripId}`, JSON.stringify(snapshot));
+        } catch {
+          // Ignore storage quota errors
+        }
+      } catch (err) {
+        // Offline read fallback from last-loaded trip cache
+        try {
+          const raw = localStorage.getItem(`tripsplit_cache_${tripId}`);
+          if (raw) {
+            const cached = JSON.parse(raw) as CachedSnapshot;
+            setTrip(cached.trip);
+            setMembers(cached.members);
+            setStops(cached.stops);
+            setExpenses(cached.expenses);
+            setSettlements(cached.settlements);
+            setActivities(cached.activities);
+            setOfflineBanner(true);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Ignore cache error
+        }
+        setErrorMsg(err instanceof Error ? err.message : 'Failed to load trip');
+      } finally {
+        setLoading(false);
       }
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to load trip');
-    } finally {
-      setLoading(false);
-    }
-  }, [tripId]);
+    },
+    [tripId]
+  );
 
   React.useEffect(() => {
     void (async () => {
@@ -232,10 +247,8 @@ function TripWorkspaceInner() {
         { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
         () => loadAll()
       )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'expense_participants' },
-        () => loadAll()
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'expense_participants' }, () =>
+        loadAll()
       )
       .on(
         'postgres_changes',
@@ -392,7 +405,11 @@ function TripWorkspaceInner() {
         {/* Mobile Header */}
         <header className="md:hidden glass sticky top-0 z-30 border-x-0 border-t-0 rounded-none px-4 py-3 flex items-center justify-between gap-2 no-print">
           <div className="flex items-center gap-2 min-w-0">
-            <Link href="/" aria-label="Home" className="text-muted-foreground hover:text-foreground">
+            <Link
+              href="/"
+              aria-label="Home"
+              className="text-muted-foreground hover:text-foreground"
+            >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div className="min-w-0">
@@ -606,7 +623,10 @@ function TripWorkspaceInner() {
             { key: '?', desc: 'Toggle this shortcuts help' },
             { key: 'Esc', desc: 'Close open dialog' },
           ].map((item) => (
-            <div key={item.key} className="flex items-center justify-between rounded-xl border border-border px-3 py-2">
+            <div
+              key={item.key}
+              className="flex items-center justify-between rounded-xl border border-border px-3 py-2"
+            >
               <span className="text-muted-foreground">{item.desc}</span>
               <kbd className="rounded-lg border border-border bg-muted px-2 py-0.5 text-xs font-bold">
                 {item.key}

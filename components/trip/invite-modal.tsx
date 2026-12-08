@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import QRCode from 'qrcode';
 import { Copy, Share2, RefreshCw, Check, MessageCircle } from 'lucide-react';
 import type { Trip } from '@/lib/supabase/types';
@@ -90,9 +91,12 @@ export function InviteModal({ open, onClose, trip, isAdmin, onUpdated }: InviteM
       <div className="space-y-5">
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-muted/40 p-5">
           {qrUrl && (
-            <img
+            <Image
               src={qrUrl}
               alt={`QR code to join ${trip.name}`}
+              width={176}
+              height={176}
+              unoptimized
               className="h-44 w-44 rounded-xl border border-border bg-white p-2"
             />
           )}
@@ -106,16 +110,26 @@ export function InviteModal({ open, onClose, trip, isAdmin, onUpdated }: InviteM
               onClick={() => copyText(trip.join_code, 'code')}
               aria-label="Copy join code"
             >
-              {copied === 'code' ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+              {copied === 'code' ? (
+                <Check className="h-4 w-4 text-emerald-600" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
               Copy code
             </Button>
           </div>
         </div>
 
         <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2">
-          <span className="flex-1 truncate font-mono text-xs text-muted-foreground">{shareUrl}</span>
+          <span className="flex-1 truncate font-mono text-xs text-muted-foreground">
+            {shareUrl}
+          </span>
           <Button size="sm" variant="ghost" onClick={() => copyText(shareUrl, 'link')}>
-            {copied === 'link' ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+            {copied === 'link' ? (
+              <Check className="h-4 w-4 text-emerald-600" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
           </Button>
         </div>
 
@@ -133,12 +147,7 @@ export function InviteModal({ open, onClose, trip, isAdmin, onUpdated }: InviteM
         {isAdmin && (
           <div className="pt-2 border-t border-border flex justify-between items-center">
             <span className="text-xs text-muted-foreground">Need to invalidate old invites?</span>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleRegenerate}
-              disabled={regenerating}
-            >
+            <Button size="sm" variant="ghost" onClick={handleRegenerate} disabled={regenerating}>
               <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? 'animate-spin' : ''}`} />
               Regenerate code
             </Button>

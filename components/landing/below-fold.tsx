@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { m } from 'motion/react';
 import { Train, Car, Bus, CheckCircle2, ArrowRight, Clock } from 'lucide-react';
 import { SCROLL_REVEAL } from '@/lib/motion';
@@ -95,7 +94,10 @@ const EDITORIAL_ROWS = [
           { from: 'Karan', to: 'Aman', amt: '₹ 2,900' },
           { from: 'Neha', to: 'Aman', amt: '₹ 300' },
         ].map((row) => (
-          <div key={row.from} className="flex items-center justify-between rounded-lg bg-muted/50 px-2.5 py-1.5">
+          <div
+            key={row.from}
+            className="flex items-center justify-between rounded-lg bg-muted/50 px-2.5 py-1.5"
+          >
             <span className="flex items-center gap-1.5 font-semibold">
               {row.from} <ArrowRight className="h-3 w-3 text-primary" strokeWidth={1.75} /> {row.to}
             </span>
@@ -103,7 +105,8 @@ const EDITORIAL_ROWS = [
           </div>
         ))}
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary pt-0.5">
-          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} /> 3 transfers settle all 4 balances
+          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} /> 3 transfers settle all 4
+          balances
         </div>
       </div>
     ),
@@ -138,20 +141,12 @@ export default function BelowFoldSections() {
             {...SCROLL_REVEAL}
             className="grid gap-6 md:grid-cols-12 md:items-center"
           >
-            <div
-              className={`md:col-span-6 space-y-2 ${
-                idx % 2 === 1 ? 'md:order-2' : ''
-              }`}
-            >
+            <div className={`md:col-span-6 space-y-2 ${idx % 2 === 1 ? 'md:order-2' : ''}`}>
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-primary">
                 {row.eyebrow}
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em]">
-                {row.title}
-              </h2>
-              <p className="text-sm sm:text-base text-muted-foreground leading-[1.6]">
-                {row.body}
-              </p>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em]">{row.title}</h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-[1.6]">{row.body}</p>
             </div>
             <div className={`md:col-span-6 ${idx % 2 === 1 ? 'md:order-1' : ''}`}>
               {row.preview}

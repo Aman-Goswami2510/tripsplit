@@ -68,10 +68,6 @@ export function ConfettiBurst({ active }: { active: boolean }) {
   if (!active || prefersReduced) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50"
-    />
+    <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50" />
   );
 }
