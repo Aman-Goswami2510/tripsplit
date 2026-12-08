@@ -1,0 +1,448 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import {
+  Map,
+  Receipt,
+  Scale,
+  Users,
+  BarChart3,
+  Compass,
+  Moon,
+  Sun,
+  UserPlus,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  ArrowLeft,
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { ensureAnonymousSession } from '@/lib/supabase/auth';
+import type {
+  ActivityLogRow,
+  SettlementRow,
+  Trip,
+  TripExpense,
+  TripMember,
+  TripStop,
+} from '@/lib/supabase/types';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useTheme } from '@/components/providers';
+import { InviteModal } from '@/components/trip/invite-modal';
+import { RouteTab } from '@/components/trip/route-tab';
+import { ExpensesTab } from '@/components/trip/expenses-tab';
+import { BalancesTab } from '@/components/trip/balances-tab';
+import { MembersTab } from '@/components/trip/members-tab';
+import { SummaryTab } from '@/components/trip/summary-tab';
+
+type TabKey = 'route' | 'expenses' | 'balances' | 'members' | 'summary';
+
+const NAV_ITEMS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'route', label: 'Route', icon: Map },
+  { key: 'expenses', label: 'Expenses', icon: Receipt },
+  { key: 'balances', label: 'Balances', icon: Scale },
+  { key: 'members', label: 'Members', icon: Users },
+  { key: 'summary', label: 'Summary', icon: BarChart3 },
+];
+
+interface CachedSnapshot {
+  trip: Trip;
+  members: TripMember[];
+  stops: TripStop[];
+  expenses: TripExpense[];
+  settlements: SettlementRow[];
+  activities: ActivityLogRow[];
+}
+
+export default function TripWorkspacePage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <TripWorkspaceInner />
+    </React.Suspense>
+  );
+}
+
+function TripWorkspaceInner() {
+  const params = useParams<{ id: string }>();
+  const tripId = params?.id ?? '';
+  const { dark, toggleTheme } = useTheme();
+
+  const [tab, setTab] = React.useState<TabKey>('route');
+  const [userId, setUserId] = React.useState<string | null>(null);
+  const [trip, setTrip] = React.useState<Trip | null>(null);
+  const [members, setMembers] = React.useState<TripMember[]>([]);
+  const [stops, setStops] = React.useState<TripStop[]>([]);
+  const [expenses, setExpenses] = React.useState<TripExpense[]>([]);
+  const [settlements, setSettlements] = React.useState<SettlementRow[]>([]);
+  const [activities, setActivities] = React.useState<ActivityLogRow[]>([]);
+
+  const [loading, setLoading] = React.useState(true);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [realtimeLive, setRealtimeLive] = React.useState(false);
+  const [conflictBanner, setConflictBanner] = React.useState(false);
+  const [inviteOpen, setInviteOpen] = React.useState(false);
+
+  const loadAll = React.useCallback(async () => {
+    if (!tripId) return;
+    try {
+      const uid = await ensureAnonymousSession();
+      setUserId(uid);
+      const supabase = createClient();
+
+      const [tripRes, memRes, stopRes, expRes, setRes, actRes] = await Promise.all([
+        supabase.from('trips').select('*').eq('id', tripId).single(),
+        supabase.from('members').select('*').eq('trip_id', tripId).order('joined_at', { ascending: true }),
+        supabase.from('stops').select('*').eq('trip_id', tripId).order('position', { ascending: true }),
+        supabase
+          .from('expenses')
+          .select('*, expense_participants(*)')
+          .eq('trip_id', tripId)
+          .order('expense_at', { ascending: false }),
+        supabase.from('settlements').select('*').eq('trip_id', tripId),
+        supabase
+          .from('activity_log')
+          .select('*')
+          .eq('trip_id', tripId)
+          .order('created_at', { ascending: false })
+          .limit(40),
+      ]);
+
+      if (tripRes.error || !tripRes.data) {
+        throw new Error(tripRes.error?.message ?? 'Trip not found or access denied');
+      }
+
+      const snapshot: CachedSnapshot = {
+        trip: tripRes.data as Trip,
+        members: (memRes.data ?? []) as TripMember[],
+        stops: (stopRes.data ?? []) as TripStop[],
+        expenses: (expRes.data ?? []) as TripExpense[],
+        settlements: (setRes.data ?? []) as SettlementRow[],
+        activities: (actRes.data ?? []) as ActivityLogRow[],
+      };
+
+      setTrip(snapshot.trip);
+      setMembers(snapshot.members);
+      setStops(snapshot.stops);
+      setExpenses(snapshot.expenses);
+      setSettlements(snapshot.settlements);
+      setActivities(snapshot.activities);
+      setErrorMsg(null);
+      setConflictBanner(false);
+
+      try {
+        localStorage.setItem(`tripsplit_cache_${tripId}`, JSON.stringify(snapshot));
+      } catch {
+        // Ignore storage quota errors
+      }
+    } catch (err) {
+      // Offline read fallback from last-loaded trip cache
+      try {
+        const raw = localStorage.getItem(`tripsplit_cache_${tripId}`);
+        if (raw) {
+          const cached = JSON.parse(raw) as CachedSnapshot;
+          setTrip(cached.trip);
+          setMembers(cached.members);
+          setStops(cached.stops);
+          setExpenses(cached.expenses);
+          setSettlements(cached.settlements);
+          setActivities(cached.activities);
+          setLoading(false);
+          return;
+        }
+      } catch {
+        // Ignore cache error
+      }
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load trip');
+    } finally {
+      setLoading(false);
+    }
+  }, [tripId]);
+
+  React.useEffect(() => {
+    void (async () => {
+      await loadAll();
+    })();
+  }, [loadAll]);
+
+  // Realtime subscription + 10s polling fallback
+  React.useEffect(() => {
+    if (!tripId) return;
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`trip-${tripId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'trips', filter: `id=eq.${tripId}` },
+        () => loadAll()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'members', filter: `trip_id=eq.${tripId}` },
+        () => loadAll()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'stops', filter: `trip_id=eq.${tripId}` },
+        () => loadAll()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` },
+        () => loadAll()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'expense_participants' },
+        () => loadAll()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'settlements', filter: `trip_id=eq.${tripId}` },
+        () => loadAll()
+      )
+      .subscribe((status: string) => {
+        setRealtimeLive(status === 'SUBSCRIBED');
+      });
+
+    const pollInterval = setInterval(() => {
+      if (!realtimeLive) {
+        loadAll();
+      }
+    }, 10_000);
+
+    return () => {
+      clearInterval(pollInterval);
+      supabase.removeChannel(channel);
+    };
+  }, [tripId, loadAll, realtimeLive]);
+
+  const currentMember = React.useMemo(
+    () => members.find((m) => m.user_id === userId) ?? null,
+    [members, userId]
+  );
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background p-4 sm:p-8 max-w-5xl mx-auto space-y-4">
+        <div className="h-14 w-full animate-pulse rounded-2xl bg-muted" />
+        <div className="h-56 w-full animate-pulse rounded-2xl bg-muted" />
+        <div className="h-32 w-full animate-pulse rounded-2xl bg-muted" />
+      </div>
+    );
+  }
+
+  if (errorMsg || !trip) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center space-y-4">
+        <h1 className="text-xl font-bold">Could not load trip</h1>
+        <p className="text-sm text-muted-foreground max-w-md">{errorMsg}</p>
+        <Link href="/">
+          <Button>
+            <ArrowLeft className="h-4 w-4" /> Back to Home
+          </Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-border md:bg-card md:sticky md:top-0 md:h-screen no-print">
+        <div className="p-4 border-b border-border flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-extrabold text-base">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Compass className="h-4 w-4" />
+            </div>
+            TripSplit
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted cursor-pointer"
+          >
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <div className="p-4 border-b border-border space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-bold text-sm truncate">{trip.name}</h1>
+            <Badge variant={trip.status === 'active' ? 'success' : 'secondary'}>
+              {trip.status}
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground truncate">
+            {trip.origin} → {trip.destination}
+          </p>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setTab(item.key)}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-border space-y-2">
+          <Button className="w-full" size="sm" onClick={() => setInviteOpen(true)}>
+            <UserPlus className="h-4 w-4" /> Invite ({trip.join_code})
+          </Button>
+          <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+            {realtimeLive ? (
+              <>
+                <Wifi className="h-3 w-3 text-emerald-600" /> Live sync active
+              </>
+            ) : (
+              <>
+                <WifiOff className="h-3 w-3 text-amber-600" /> Reconnecting (10s poll)
+              </>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+        {/* Mobile Header */}
+        <header className="md:hidden sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2 no-print">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link href="/" aria-label="Home" className="text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div className="min-w-0">
+              <h1 className="font-bold text-sm truncate">{trip.name}</h1>
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <span className={realtimeLive ? 'text-emerald-600' : 'text-amber-600'}>
+                  {realtimeLive ? '● Live' : '○ Reconnecting'}
+                </span>
+                <span>· {trip.base_currency}</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button size="sm" variant="outline" onClick={() => setInviteOpen(true)}>
+              <UserPlus className="h-3.5 w-3.5" /> {trip.join_code}
+            </Button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle dark mode"
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted cursor-pointer"
+            >
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
+
+        {/* Optimistic Lock Conflict Banner */}
+        {conflictBanner && (
+          <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
+            <span>Someone just changed this item while you were editing.</span>
+            <Button size="sm" variant="outline" onClick={loadAll}>
+              <RefreshCw className="h-3.5 w-3.5" /> Reload latest
+            </Button>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-4xl p-4 sm:p-6">
+          {tab === 'route' && (
+            <RouteTab
+              trip={trip}
+              stops={stops}
+              onRefresh={loadAll}
+              onConflict={() => setConflictBanner(true)}
+            />
+          )}
+          {tab === 'expenses' && (
+            <ExpensesTab
+              trip={trip}
+              members={members}
+              stops={stops}
+              expenses={expenses}
+              currentMember={currentMember}
+              currentUserId={userId}
+              onRefresh={loadAll}
+              onConflict={() => setConflictBanner(true)}
+            />
+          )}
+          {tab === 'balances' && (
+            <BalancesTab trip={trip} members={members} expenses={expenses} />
+          )}
+          {tab === 'members' && (
+            <MembersTab
+              trip={trip}
+              members={members}
+              activities={activities}
+              currentMember={currentMember}
+              onRefresh={loadAll}
+              onOpenInvite={() => setInviteOpen(true)}
+            />
+          )}
+          {tab === 'summary' && (
+            <SummaryTab
+              trip={trip}
+              members={members}
+              expenses={expenses}
+              settlementRows={settlements}
+              currentMember={currentMember}
+              onRefresh={loadAll}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        aria-label="Trip navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-card/95 backdrop-blur-md grid grid-cols-5 no-print"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                active ? 'text-primary' : 'text-muted-foreground'
+              }`}
+            >
+              <Icon className="h-4 w-4 mb-0.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <InviteModal
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        trip={trip}
+        isAdmin={currentMember?.role === 'admin'}
+        onUpdated={loadAll}
+      />
+    </div>
+  );
+}

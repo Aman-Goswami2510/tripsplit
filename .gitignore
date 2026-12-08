@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment & Secrets
+.env
+.env*
+!.env.example
+SECRETS_LOCAL.txt
+
+# Vercel
+.vercel
+
+# Supabase
+supabase/.temp/
+
+# Testing
+test-results/
+playwright-report/
+coverage/
+
+# OS / Misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

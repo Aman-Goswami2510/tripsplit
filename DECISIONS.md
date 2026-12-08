@@ -1,0 +1,10 @@
+# Architectural & Product Decisions — TripSplit
+
+1. **Money representation**: All monetary amounts are stored as integer minor units (`bigint` in PostgreSQL, safe integers in TypeScript) to eliminate floating-point rounding errors. Display formatting uses `Intl.NumberFormat` with currency-specific minor unit exponents (`INR: 2`, `USD: 2`, `EUR: 2`, `GBP: 2`, `AED: 2`, `JPY: 0`).
+2. **Equal split rounding**: Largest-remainder method (`base = floor(total / n)`, `r = total % n`, `+1` minor unit to the first `r` participants sorted deterministically by `member_id` ascending). Guarantees `sum(shares) === total`.
+3. **Fixed / pre-booked costs**: Expenses with `is_fixed = true` support `status = 'planned' | 'confirmed'`. Only `'confirmed'` expenses count toward live balances and settlement; `'planned'` expenses appear under "Upcoming costs" with one-tap confirmation.
+4. **Late-joiner / early-leaver eligibility**: A member is eligible for an expense at `expense_at` iff `expense_at >= joined_at` and (`left_at IS NULL` or `expense_at < left_at`). Only Trip Admins can override this (`explicit_override = true`), enforced in both UI and the `save_expense` RPC.
+5. **Settlement minimizer**: Exact bitmask DP over zero-sum subsets when non-zero-balance members `<= 14` (maximizing the number of zero-sum partitions, reducing transfers to `N - partitions`), with a deterministic greedy max-creditor / max-debtor fallback for `> 14` non-zero members.
+6. **Optimistic locking**: Mutable rows (`trips`, `stops`, `expenses`) carry an integer `version` column. Updates check `version` and increment it atomically; mismatches return a conflict error (`409` / `CONFLICT`) prompting the user to reload.
+7. **Timezone & Day N calculation**: All timestamps are stored as UTC `timestamptz`. Display defaults to `Asia/Kolkata`, and "Day N" is computed relative to `trip.start_date`.
+8. **AI stop suggestions**: `/api/suggest` uses Gemini when `GEMINI_API_KEY` is configured, with an 8-second timeout, per-trip DB caching, and a deterministic static fallback so the app works seamlessly without an API key.
