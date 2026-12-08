@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Map,
   Receipt,
@@ -17,6 +18,7 @@ import {
   Wifi,
   WifiOff,
   ArrowLeft,
+  Calendar,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ensureAnonymousSession } from '@/lib/supabase/auth';
@@ -368,50 +370,115 @@ function TripWorkspaceInner() {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-4xl p-4 sm:p-6">
-          {tab === 'route' && (
-            <RouteTab
-              trip={trip}
-              stops={stops}
-              onRefresh={loadAll}
-              onConflict={() => setConflictBanner(true)}
-            />
-          )}
-          {tab === 'expenses' && (
-            <ExpensesTab
-              trip={trip}
-              members={members}
-              stops={stops}
-              expenses={expenses}
-              currentMember={currentMember}
-              currentUserId={userId}
-              onRefresh={loadAll}
-              onConflict={() => setConflictBanner(true)}
-            />
-          )}
-          {tab === 'balances' && (
-            <BalancesTab trip={trip} members={members} expenses={expenses} />
-          )}
-          {tab === 'members' && (
-            <MembersTab
-              trip={trip}
-              members={members}
-              activities={activities}
-              currentMember={currentMember}
-              onRefresh={loadAll}
-              onOpenInvite={() => setInviteOpen(true)}
-            />
-          )}
-          {tab === 'summary' && (
-            <SummaryTab
-              trip={trip}
-              members={members}
-              expenses={expenses}
-              settlementRows={settlements}
-              currentMember={currentMember}
-              onRefresh={loadAll}
-            />
-          )}
+        <main className="mx-auto w-full max-w-4xl p-4 sm:p-6 space-y-5">
+          {/* Gradient Trip Header with Dates & Stacked Animated Avatars */}
+          <div className="rounded-3xl bg-gradient-to-r from-teal-600/15 via-teal-500/10 to-orange-500/15 border border-primary/20 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight truncate">
+                  {trip.name}
+                </h2>
+                <Badge variant={trip.status === 'active' ? 'success' : 'secondary'}>
+                  {trip.status}
+                </Badge>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground/80">
+                  {trip.origin} → {trip.destination}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
+                  {trip.start_date} – {trip.end_date}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center -space-x-2">
+              {members.slice(0, 6).map((m, idx) => {
+                const colors = [
+                  'bg-teal-600',
+                  'bg-orange-500',
+                  'bg-blue-600',
+                  'bg-violet-600',
+                  'bg-emerald-600',
+                  'bg-rose-600',
+                ];
+                return (
+                  <motion.div
+                    key={m.id}
+                    initial={{ opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: idx * 0.05 }}
+                    title={m.display_name}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                      colors[idx % colors.length]
+                    } text-xs font-bold text-white ring-2 ring-background shadow-xs`}
+                  >
+                    {m.display_name.slice(0, 1).toUpperCase()}
+                  </motion.div>
+                );
+              })}
+              {members.length > 6 && (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-[11px] font-bold ring-2 ring-background">
+                  +{members.length - 6}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+            >
+              {tab === 'route' && (
+                <RouteTab
+                  trip={trip}
+                  stops={stops}
+                  onRefresh={loadAll}
+                  onConflict={() => setConflictBanner(true)}
+                />
+              )}
+              {tab === 'expenses' && (
+                <ExpensesTab
+                  trip={trip}
+                  members={members}
+                  stops={stops}
+                  expenses={expenses}
+                  currentMember={currentMember}
+                  currentUserId={userId}
+                  onRefresh={loadAll}
+                  onConflict={() => setConflictBanner(true)}
+                />
+              )}
+              {tab === 'balances' && (
+                <BalancesTab trip={trip} members={members} expenses={expenses} />
+              )}
+              {tab === 'members' && (
+                <MembersTab
+                  trip={trip}
+                  members={members}
+                  activities={activities}
+                  currentMember={currentMember}
+                  onRefresh={loadAll}
+                  onOpenInvite={() => setInviteOpen(true)}
+                />
+              )}
+              {tab === 'summary' && (
+                <SummaryTab
+                  trip={trip}
+                  members={members}
+                  expenses={expenses}
+                  settlementRows={settlements}
+                  currentMember={currentMember}
+                  onRefresh={loadAll}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

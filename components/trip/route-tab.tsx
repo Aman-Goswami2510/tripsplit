@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
+import { motion } from 'motion/react';
 import {
   DndContext,
   closestCenter,
@@ -397,8 +398,22 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                   <React.Fragment key={stop.id}>
                     {idx > 0 && (
                       <div className="relative flex flex-col items-start pl-5 py-2">
-                        <div className="absolute left-7 top-0 bottom-0 w-0.5 bg-border" />
-                        <div className="relative z-10 ml-5 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 shadow-2xs">
+                        <svg
+                          aria-hidden="true"
+                          className="absolute left-[27px] top-0 bottom-0 h-full w-1 overflow-visible"
+                        >
+                          <line
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="100%"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeDasharray="5 5"
+                            className="text-primary/50 animate-dash-flow"
+                          />
+                        </svg>
+                        <div className="relative z-10 ml-5 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/95 backdrop-blur-xs px-3 py-1.5 shadow-2xs">
                           {(Object.keys(TRAVEL_MODE_CONFIG) as TravelMode[]).map((m) => {
                             const Icon = MODE_ICONS[m];
                             const active = (stop.arrive_mode ?? 'car') === m;
@@ -416,7 +431,17 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                                     : 'text-muted-foreground hover:bg-muted'
                                 }`}
                               >
-                                <Icon className="h-3.5 w-3.5" />
+                                {active ? (
+                                  <motion.span
+                                    animate={{ x: [0, 2, 0] }}
+                                    transition={{ duration: 1.8, repeat: Infinity }}
+                                    className="inline-flex"
+                                  >
+                                    <Icon className="h-3.5 w-3.5" />
+                                  </motion.span>
+                                ) : (
+                                  <Icon className="h-3.5 w-3.5" />
+                                )}
                                 {active && <span>{TRAVEL_MODE_CONFIG[m].label}</span>}
                               </button>
                             );
@@ -628,7 +653,14 @@ function SortableStopCard({
   const roleLabel = idx === 0 ? 'Origin' : idx === total - 1 ? 'Destination' : `Stop ${idx}`;
 
   return (
-    <div ref={setNodeRef} style={style}>
+    <motion.div
+      ref={setNodeRef}
+      style={style}
+      layout
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22 }}
+    >
       <Card className="transition-shadow hover:shadow-md">
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
@@ -750,6 +782,6 @@ function SortableStopCard({
           </div>
         </CardContent>
       </Card>
-    </div>
+    </motion.div>
   );
 }

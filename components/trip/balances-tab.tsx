@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, ChevronDown, ChevronUp, Scale, CheckCircle2 } from 'lucide-react';
 import {
   computeBalances,
@@ -48,6 +49,10 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
   );
 
   const transfers = React.useMemo(() => simplifyDebts(balances), [balances]);
+  const maxAbsNet = React.useMemo(
+    () => Math.max(1, ...balances.map((b) => Math.abs(b.net_minor))),
+    [balances]
+  );
   const memberMap = React.useMemo(
     () => new Map(members.map((m) => [m.id, m])),
     [members]
@@ -140,7 +145,10 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span
+                  <motion.span
+                    key={b.net_minor}
+                    initial={{ opacity: 0.5, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
                     className={`font-mono text-base font-extrabold ${
                       isPositive
                         ? 'text-emerald-600 dark:text-emerald-400'
@@ -151,7 +159,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   >
                     {isPositive ? '+' : ''}
                     {formatMoney(b.net_minor, trip.base_currency)}
-                  </span>
+                  </motion.span>
                   {isExpanded ? (
                     <ChevronUp className="h-4 w-4 text-muted-foreground" />
                   ) : (
@@ -159,6 +167,29 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   )}
                 </div>
               </button>
+
+              {/* Center-anchored animated balance bar */}
+              <div className="px-4 pb-3">
+                <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+                  <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border z-10" />
+                  {b.net_minor !== 0 && (
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: Math.abs(b.net_minor) / maxAbsNet }}
+                      transition={{ duration: 0.45, ease: 'easeOut' }}
+                      style={{
+                        originX: isPositive ? 0 : 1,
+                        left: isPositive ? '50%' : undefined,
+                        right: isNegative ? '50%' : undefined,
+                        width: '50%',
+                      }}
+                      className={`absolute top-0 bottom-0 ${
+                        isPositive ? 'bg-emerald-500 rounded-r-full' : 'bg-red-500 rounded-l-full'
+                      }`}
+                    />
+                  )}
+                </div>
+              </div>
 
               {isExpanded && (
                 <div className="border-t border-border bg-muted/20 px-4 py-3 space-y-2">

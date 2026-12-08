@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { z } from 'zod';
+import { motion } from 'motion/react';
 import {
   Plus,
   Search,
@@ -828,9 +829,14 @@ export function ExpensesTab({
                             }
                           />
                         )}
-                        <span className="font-mono text-xs font-bold min-w-[64px] text-right">
+                        <motion.span
+                          key={shareMinor}
+                          initial={{ scale: 0.92, opacity: 0.6 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          className="font-mono text-xs font-bold min-w-[64px] text-right"
+                        >
                           {formatMoney(shareMinor, trip.base_currency)}
-                        </span>
+                        </motion.span>
                       </div>
                     )}
                   </div>
@@ -961,7 +967,12 @@ function ExpenseCard({
   const hasOverride = (exp.expense_participants ?? []).some((p) => p.explicit_override);
 
   return (
-    <Card className="transition-shadow hover:shadow-md">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Card className="transition-shadow hover:shadow-md">
       <CardContent className="p-4 flex items-center justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -1020,5 +1031,6 @@ function ExpenseCard({
         </div>
       </CardContent>
     </Card>
+    </motion.div>
   );
 }

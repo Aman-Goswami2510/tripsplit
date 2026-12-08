@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { motion } from 'motion/react';
+import { ConfettiBurst } from './confetti';
 import {
   PieChart,
   Pie,
@@ -70,6 +72,12 @@ export function SummaryTab({
 
   const [confirmCloseOpen, setConfirmCloseOpen] = React.useState(false);
   const [closing, setClosing] = React.useState(false);
+  const [confettiOn, setConfettiOn] = React.useState(false);
+
+  const triggerConfetti = () => {
+    setConfettiOn(true);
+    setTimeout(() => setConfettiOn(false), 1300);
+  };
 
   const memberMap = React.useMemo(
     () => new Map(members.map((m) => [m.id, m])),
@@ -116,6 +124,7 @@ export function SummaryTab({
       });
       if (error) throw error;
       toast('Trip closed & settlement plan locked!', 'success');
+      triggerConfetti();
       setConfirmCloseOpen(false);
       onRefresh();
     } catch (err) {
@@ -145,6 +154,7 @@ export function SummaryTab({
         p_settled: !row.settled,
       });
       if (error) throw error;
+      if (!row.settled) triggerConfetti();
       onRefresh();
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not update settlement', 'error');
@@ -232,6 +242,7 @@ export function SummaryTab({
 
   return (
     <div className="space-y-6">
+      <ConfettiBurst active={confettiOn} />
       {/* Header & Admin Close/Reopen + Exports */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -448,7 +459,7 @@ export function SummaryTab({
             </p>
           ) : (
             <div className="space-y-2.5">
-              {activeTransfers.map((t) => {
+              {activeTransfers.map((t, idx) => {
                 const fromName = memberMap.get(t.from)?.display_name ?? 'Member';
                 const toName = memberMap.get(t.to)?.display_name ?? 'Member';
                 const upiAmt = (t.amount_minor / factor).toFixed(2);
@@ -463,8 +474,11 @@ export function SummaryTab({
                   : undefined;
 
                 return (
-                  <div
+                  <motion.div
                     key={t.id}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.25, delay: idx * 0.08 }}
                     className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5 ${
                       t.settled ? 'bg-emerald-500/5 opacity-75' : 'bg-card'
                     }`}
@@ -505,7 +519,7 @@ export function SummaryTab({
                         </Button>
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
