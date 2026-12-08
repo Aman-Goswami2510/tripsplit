@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import {
   Map,
   Receipt,
@@ -15,11 +15,13 @@ import {
   Sun,
   UserPlus,
   RefreshCw,
-  Wifi,
   WifiOff,
   ArrowLeft,
   Calendar,
+  Keyboard,
 } from 'lucide-react';
+import { MOTION_DURATION, MOTION_EASE, PHYSICAL_SPRING } from '@/lib/motion';
+import { SheetDialog } from '@/components/ui/dialog';
 import { createClient } from '@/lib/supabase/client';
 import { ensureAnonymousSession } from '@/lib/supabase/auth';
 import type {
@@ -86,7 +88,38 @@ function TripWorkspaceInner() {
   const [realtimeLive, setRealtimeLive] = React.useState(false);
   const realtimeLiveRef = React.useRef(false);
   const [conflictBanner, setConflictBanner] = React.useState(false);
+  const [offlineBanner, setOfflineBanner] = React.useState(false);
   const [inviteOpen, setInviteOpen] = React.useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
+  const [openNewSignal, setOpenNewSignal] = React.useState(0);
+  const [focusSearchSignal, setFocusSearchSignal] = React.useState(0);
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+      if (inInput) return;
+
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        setTab('expenses');
+        setOpenNewSignal((c) => c + 1);
+      } else if (e.key === '/') {
+        e.preventDefault();
+        setTab('expenses');
+        setFocusSearchSignal((c) => c + 1);
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const loadAll = React.useCallback(async (clearConflict = false) => {
     if (!tripId) return;
@@ -133,6 +166,7 @@ function TripWorkspaceInner() {
       setSettlements(snapshot.settlements);
       setActivities(snapshot.activities);
       setErrorMsg(null);
+      setOfflineBanner(false);
       if (clearConflict) setConflictBanner(false);
 
       try {
@@ -152,6 +186,7 @@ function TripWorkspaceInner() {
           setExpenses(cached.expenses);
           setSettlements(cached.settlements);
           setActivities(cached.activities);
+          setOfflineBanner(true);
           setLoading(false);
           return;
         }
@@ -232,10 +267,13 @@ function TripWorkspaceInner() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background p-4 sm:p-8 max-w-5xl mx-auto space-y-4">
-        <div className="h-14 w-full animate-pulse rounded-2xl bg-muted" />
-        <div className="h-56 w-full animate-pulse rounded-2xl bg-muted" />
-        <div className="h-32 w-full animate-pulse rounded-2xl bg-muted" />
+      <div className="min-h-screen bg-background p-4 sm:p-8 max-w-4xl mx-auto space-y-5">
+        <div className="h-20 w-full rounded-2xl skeleton-shimmer" />
+        <div className="h-56 w-full rounded-2xl skeleton-shimmer" />
+        <div className="space-y-3">
+          <div className="h-24 w-full rounded-2xl skeleton-shimmer" />
+          <div className="h-24 w-full rounded-2xl skeleton-shimmer" />
+        </div>
       </div>
     );
   }
@@ -296,13 +334,20 @@ function TripWorkspaceInner() {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-primary text-primary-foreground'
+                    ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                {active && (
+                  <m.span
+                    layoutId="desktop-tab-pill"
+                    transition={PHYSICAL_SPRING}
+                    className="absolute inset-0 rounded-xl bg-primary -z-10"
+                  />
+                )}
+                <Icon className="h-4 w-4" strokeWidth={1.75} />
                 {item.label}
               </button>
             );
@@ -311,18 +356,33 @@ function TripWorkspaceInner() {
 
         <div className="p-4 border-t border-border space-y-2">
           <Button className="w-full" size="sm" onClick={() => setInviteOpen(true)}>
-            <UserPlus className="h-4 w-4" /> Invite ({trip.join_code})
+            <UserPlus className="h-4 w-4" strokeWidth={1.75} /> Invite ({trip.join_code})
           </Button>
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-            {realtimeLive ? (
-              <>
-                <Wifi className="h-3 w-3 text-emerald-600" /> Live sync active
-              </>
-            ) : (
-              <>
-                <WifiOff className="h-3 w-3 text-amber-600" /> Reconnecting (10s poll)
-              </>
-            )}
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
+            <span className="flex items-center gap-1.5">
+              {realtimeLive ? (
+                <>
+                  <m.span
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2.4, repeat: Infinity }}
+                    className="inline-block h-2 w-2 rounded-full bg-emerald-600"
+                  />
+                  Live sync
+                </>
+              ) : (
+                <>
+                  <WifiOff className="h-3 w-3 text-amber-600" strokeWidth={1.75} /> 10s poll
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+              title="Keyboard shortcuts (?)"
+            >
+              <Keyboard className="h-3 w-3" strokeWidth={1.75} /> ?
+            </button>
           </div>
         </div>
       </aside>
@@ -360,6 +420,16 @@ function TripWorkspaceInner() {
           </div>
         </header>
 
+        {/* Offline Snapshot Banner */}
+        {offlineBanner && (
+          <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-medium text-muted-foreground">
+            <span>You&apos;re offline — showing your last synced trip snapshot.</span>
+            <Button size="sm" variant="outline" onClick={() => void loadAll(false)}>
+              Retry
+            </Button>
+          </div>
+        )}
+
         {/* Optimistic Lock Conflict Banner */}
         {conflictBanner && (
           <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
@@ -394,28 +464,28 @@ function TripWorkspaceInner() {
             </div>
 
             <div className="flex items-center -space-x-2">
-              {members.slice(0, 6).map((m, idx) => {
+              {members.slice(0, 6).map((member, idx) => {
                 const colors = [
                   'bg-teal-600',
                   'bg-orange-500',
                   'bg-blue-600',
-                  'bg-violet-600',
+                  'bg-slate-600',
                   'bg-emerald-600',
                   'bg-rose-600',
                 ];
                 return (
-                  <motion.div
-                    key={m.id}
-                    initial={{ opacity: 0, scale: 0.7 }}
+                  <m.div
+                    key={member.id}
+                    initial={{ opacity: 0, scale: 0.75 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: idx * 0.05 }}
-                    title={m.display_name}
+                    transition={{ delay: idx * 0.04, duration: MOTION_DURATION.fast }}
+                    title={member.display_name}
                     className={`flex h-8 w-8 items-center justify-center rounded-full ${
                       colors[idx % colors.length]
                     } text-xs font-bold text-white ring-2 ring-background shadow-xs`}
                   >
-                    {m.display_name.slice(0, 1).toUpperCase()}
-                  </motion.div>
+                    {member.display_name.slice(0, 1).toUpperCase()}
+                  </m.div>
                 );
               })}
               {members.length > 6 && (
@@ -427,12 +497,12 @@ function TripWorkspaceInner() {
           </div>
 
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={tab}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.enter }}
             >
               {tab === 'route' && (
                 <RouteTab
@@ -452,6 +522,8 @@ function TripWorkspaceInner() {
                   currentUserId={userId}
                   onRefresh={loadAll}
                   onConflict={() => setConflictBanner(true)}
+                  openNewSignal={openNewSignal}
+                  focusSearchSignal={focusSearchSignal}
                 />
               )}
               {tab === 'balances' && (
@@ -477,7 +549,7 @@ function TripWorkspaceInner() {
                   onRefresh={loadAll}
                 />
               )}
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </main>
       </div>
@@ -485,7 +557,7 @@ function TripWorkspaceInner() {
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Trip navigation"
-        className="md:hidden glass fixed bottom-0 left-0 right-0 z-30 border-x-0 border-b-0 rounded-none grid grid-cols-5 px-1 py-1 no-print"
+        className="md:hidden glass fixed bottom-0 left-0 right-0 z-30 border-x-0 border-b-0 rounded-none grid grid-cols-5 px-1 pt-1 pb-safe no-print"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -495,10 +567,17 @@ function TripWorkspaceInner() {
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                active ? 'bg-primary/12 text-primary' : 'text-muted-foreground'
+              className={`relative flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                active ? 'text-primary' : 'text-muted-foreground'
               }`}
             >
+              {active && (
+                <m.span
+                  layoutId="mobile-tab-pill"
+                  transition={PHYSICAL_SPRING}
+                  className="absolute inset-0 rounded-xl bg-primary/12 -z-10"
+                />
+              )}
               <Icon className="h-4 w-4 mb-0.5" strokeWidth={1.75} />
               {item.label}
             </button>
@@ -513,6 +592,29 @@ function TripWorkspaceInner() {
         isAdmin={currentMember?.role === 'admin'}
         onUpdated={loadAll}
       />
+
+      <SheetDialog
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        title="Keyboard Shortcuts"
+        description="Navigate faster on desktop."
+      >
+        <div className="space-y-2.5 text-sm">
+          {[
+            { key: 'N', desc: 'Add a new expense' },
+            { key: '/', desc: 'Search expenses' },
+            { key: '?', desc: 'Toggle this shortcuts help' },
+            { key: 'Esc', desc: 'Close open dialog' },
+          ].map((item) => (
+            <div key={item.key} className="flex items-center justify-between rounded-xl border border-border px-3 py-2">
+              <span className="text-muted-foreground">{item.desc}</span>
+              <kbd className="rounded-lg border border-border bg-muted px-2 py-0.5 text-xs font-bold">
+                {item.key}
+              </kbd>
+            </div>
+          ))}
+        </div>
+      </SheetDialog>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ArrowRight, ChevronDown, ChevronUp, Scale, CheckCircle2 } from 'lucide-react';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion';
 import {
   computeBalances,
   simplifyDebts,
@@ -145,11 +146,11 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <motion.span
+                  <m.span
                     key={b.net_minor}
                     initial={{ opacity: 0.5, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                    transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE.enter }}
                     className={`money-tabular rounded-lg px-2.5 py-1 text-sm font-bold ${
                       isPositive
                         ? 'money-pos'
@@ -160,11 +161,11 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                   >
                     {isPositive ? '+' : ''}
                     {formatMoney(b.net_minor, trip.base_currency)}
-                  </motion.span>
+                  </m.span>
                   {isExpanded ? (
-                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
                   ) : (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
                   )}
                 </div>
               </button>
@@ -174,10 +175,10 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                 <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
                   <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border z-10" />
                   {b.net_minor !== 0 && (
-                    <motion.div
+                    <m.div
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: Math.abs(b.net_minor) / maxAbsNet }}
-                      transition={{ duration: 0.45, ease: 'easeOut' }}
+                      transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE.enter }}
                       style={{
                         originX: isPositive ? 0 : 1,
                         left: isPositive ? '50%' : undefined,
@@ -185,7 +186,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                         width: '50%',
                       }}
                       className={`absolute top-0 bottom-0 ${
-                        isPositive ? 'bg-emerald-500 rounded-r-full' : 'bg-red-500 rounded-l-full'
+                        isPositive ? 'bg-emerald-600 rounded-r-full' : 'bg-destructive rounded-l-full'
                       }`}
                     />
                   )}

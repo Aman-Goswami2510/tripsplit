@@ -11,7 +11,6 @@ import {
 } from '@/lib/supabase/auth';
 import type { Trip } from '@/lib/supabase/types';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/providers';
 
@@ -41,7 +40,7 @@ function JoinByCodeInner() {
     e.preventDefault();
     const clean = displayName.trim();
     if (!clean) {
-      toast('Please enter your name', 'error');
+      toast('Enter your name first', 'error');
       return;
     }
     setStoredDisplayName(clean);
@@ -56,10 +55,10 @@ function JoinByCodeInner() {
       });
       if (error) throw error;
       const tripId = (data as { trip: Trip }).trip.id;
-      toast('Joined trip!', 'success');
+      toast('Joined trip', 'success');
       router.replace(`/trip/${tripId}`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not join trip';
+      const msg = err instanceof Error ? err.message : 'Couldn’t join this trip. Check the code.';
       setErrorMsg(msg);
       toast(msg, 'error');
     } finally {
@@ -69,44 +68,48 @@ function JoinByCodeInner() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
+      <div className="glass w-full max-w-md rounded-2xl p-6 space-y-5">
+        <div className="space-y-1">
           <div className="flex items-center gap-2 text-primary mb-2">
-            <Compass className="h-5 w-5" />
-            <span className="font-extrabold tracking-tight">TripSplit</span>
+            <Compass className="h-5 w-5" strokeWidth={1.75} />
+            <span className="font-bold tracking-[-0.02em]">TripSplit</span>
           </div>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <Users className="h-5 w-5 text-primary" />
-            Join Trip <span className="font-mono text-primary">{code}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleJoin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="join-name" className="text-xs font-semibold text-muted-foreground">
-                Your Display Name
-              </label>
-              <Input
-                id="join-name"
-                placeholder="e.g. Neha"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                required
-                autoFocus
-              />
-            </div>
-            {errorMsg && (
-              <p className="rounded-xl bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400">
-                {errorMsg}
-              </p>
-            )}
-            <Button type="submit" className="w-full" size="lg" disabled={joining}>
-              {joining ? 'Joining trip...' : 'Join Trip'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <h1 className="flex items-center gap-2 text-xl font-bold tracking-[-0.02em]">
+            <Users className="h-5 w-5 text-primary" strokeWidth={1.75} />
+            Join Trip <span className="money-tabular text-primary">{code}</span>
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Your join time is recorded automatically so earlier expenses stay untouched.
+          </p>
+        </div>
+
+        <form onSubmit={handleJoin} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="join-name" className="text-xs font-semibold text-foreground">
+              Your Display Name
+            </label>
+            <Input
+              id="join-name"
+              autoComplete="name"
+              enterKeyHint="go"
+              placeholder="e.g. Neha"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              required
+              autoFocus
+            />
+          </div>
+          {errorMsg && (
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+              {errorMsg}
+            </p>
+          )}
+          <Button type="submit" className="w-full" size="lg" disabled={joining}>
+            {joining ? 'Joining trip…' : 'Join Trip'}
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

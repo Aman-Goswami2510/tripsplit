@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE, PHYSICAL_SPRING } from '@/lib/motion';
 import {
   DndContext,
   closestCenter,
@@ -414,17 +415,17 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                           />
                         </svg>
                         <div className="relative z-10 ml-5 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/95 backdrop-blur-xs px-3 py-1.5 shadow-2xs">
-                          {(Object.keys(TRAVEL_MODE_CONFIG) as TravelMode[]).map((m) => {
-                            const Icon = MODE_ICONS[m];
-                            const active = (stop.arrive_mode ?? 'car') === m;
+                          {(Object.keys(TRAVEL_MODE_CONFIG) as TravelMode[]).map((mode) => {
+                            const Icon = MODE_ICONS[mode];
+                            const active = (stop.arrive_mode ?? 'car') === mode;
                             return (
                               <button
-                                key={m}
+                                key={mode}
                                 type="button"
                                 disabled={isClosed}
-                                onClick={() => handleModeChange(stop, m)}
-                                title={TRAVEL_MODE_CONFIG[m].label}
-                                aria-label={`Set travel mode to ${TRAVEL_MODE_CONFIG[m].label}`}
+                                onClick={() => handleModeChange(stop, mode)}
+                                title={TRAVEL_MODE_CONFIG[mode].label}
+                                aria-label={`Set travel mode to ${TRAVEL_MODE_CONFIG[mode].label}`}
                                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                   active
                                     ? 'bg-primary text-primary-foreground'
@@ -432,17 +433,17 @@ export function RouteTab({ trip, stops, onRefresh, onConflict }: RouteTabProps) 
                                 }`}
                               >
                                 {active ? (
-                                  <motion.span
+                                  <m.span
                                     animate={{ x: [0, 2, 0] }}
-                                    transition={{ duration: 1.8, repeat: Infinity }}
+                                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                                     className="inline-flex"
                                   >
                                     <Icon className="h-3.5 w-3.5" />
-                                  </motion.span>
+                                  </m.span>
                                 ) : (
                                   <Icon className="h-3.5 w-3.5" />
                                 )}
-                                {active && <span>{TRAVEL_MODE_CONFIG[m].label}</span>}
+                                {active && <span>{TRAVEL_MODE_CONFIG[mode].label}</span>}
                               </button>
                             );
                           })}
@@ -653,13 +654,13 @@ function SortableStopCard({
   const roleLabel = idx === 0 ? 'Origin' : idx === total - 1 ? 'Destination' : `Stop ${idx}`;
 
   return (
-    <motion.div
+    <m.div
       ref={setNodeRef}
       style={style}
       layout
-      initial={{ opacity: 0, scale: 0.97 }}
+      initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.22 }}
+      transition={{ layout: PHYSICAL_SPRING, duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
     >
       <Card className="transition-shadow hover:shadow-md">
         <CardContent className="p-4">
@@ -782,6 +783,6 @@ function SortableStopCard({
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </m.div>
   );
 }

@@ -20,11 +20,13 @@ A collaborative, mobile-first group trip planner with multi-stop routes, mid-tri
 
 ---
 
-## UI and Animations
+## Design System and Motion
 
-- **Restrained Glassmorphism System**: Calm warm-neutral light base (`#f6f7f5`) and deep desaturated navy-teal dark base (`#091119`) with soft blurred colour blobs and a 3.5% grain overlay. Reusable `.glass`, `.glass-strong`, and `.glass-subtle` tokens (`backdrop-filter: blur(16px) saturate(140%)`, inner top highlight, teal-tinted two-layer shadow, and solid fallbacks for `prefers-reduced-transparency`) are applied selectively to the sticky header, hero live-trip card, create/join card, mobile bottom tab bar, sheets/modals, and toasts, while scrolling lists remain crisp solid cards.
-- **Focused Typography & Color**: Single `Plus Jakarta Sans` font family with `tabular-nums` on every monetary amount, one primary teal accent (`#0d9488`) with warm orange used sparingly as a secondary highlight, deep green (`#15803d`) / brick red (`#b4412f`) balance pills, and strict 8/12/20/28px radius scale.
-- **Calm, Accessible Motion**: Right-aligned background route SVG with looping vehicles, animated Live Trip Preview card, stacked animated member avatars, center-anchored balance bars, staggered settlement transfers, and confetti on trip close/settle. Uses GPU `transform` and `opacity` only, pauses when `document.hidden` is true, and respects `prefers-reduced-motion` via `<MotionConfig reducedMotion="user">`.
+- **Design Tokens ([design-system.md](docs/design-system.md))**: 10-step tinted cool-slate neutrals (`#f6f7f5` light / `#091119` dark) with a single teal primary (`#0d9488` / `#2dd4bf`), warm sand/amber secondary highlight used sparingly, `Plus Jakarta Sans` (`display: swap`, `tabular-nums`, thin space `₹\u2009`, minus `−`), and strict 8/12/16/24px radius scale.
+- **Restrained Glassmorphism**: `.glass`, `.glass-strong`, and `.glass-subtle` (`backdrop-filter: blur(16px) saturate(140%)`, inner top highlight, teal-tinted elevation shadows, `prefers-reduced-transparency` fallback) are applied selectively to floating/overlay chrome (sticky header, hero card, create/join card, mobile tab bar, sheets, toasts), while scrolling lists remain crisp solid cards.
+- **Motion System ([motion.ts](lib/motion.ts))**: Centralized durations (`instant 90ms`, `fast 160ms`, `base 240ms`, `slow 400ms`, `scene 700ms`), standard/enter/exit cubic-beziers, and one physical spring (`stiffness: 380, damping: 32, mass: 0.9`) loaded via `<LazyMotion features={domAnimation}>`.
+- **14s Hero Story Scene**: Synchronized single-`rAF` clock (imperative SVG tangent updates with 0 per-frame React re-renders, paused on `document.hidden` / offscreen, static on `prefers-reduced-motion`, interval-based on mobile) driving the Rajasthan route drawing, moving vehicles, Day 3 `Ajmer` insertion, Day 4 `Neha` arrival, and live balances computed directly via `/lib/finance`.
+- **Inner-Page Polish**: Shared `layoutId` tab pills, animated dashed route connectors, 6-second Undo delete toast with progress bar, center-anchored balance bars, path-drawing settlement arrows, canvas confetti on trip close/settle, desktop keyboard shortcuts (`N`, `/`, `?`), and custom `404`/`error`/offline states.
 
 ---
 

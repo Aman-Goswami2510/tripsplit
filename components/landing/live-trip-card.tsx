@@ -11,7 +11,7 @@ import {
   type FinanceMember,
   type FinanceExpense,
 } from '@/lib/finance';
-import { MOTION_DURATION, MOTION_EASE, PHYSICAL_SPRING } from '@/lib/motion';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion';
 import { useStoryClock } from './story-clock';
 
 const DEMO_MEMBERS: FinanceMember[] = [
@@ -29,7 +29,7 @@ function formatWithThinSpaceAndMinus(minor: number): string {
 }
 
 export function LiveTripCard() {
-  const { t, prefersReduced } = useStoryClock();
+  const { beatTime: t, prefersReduced } = useStoryClock();
 
   const showAjmer = t >= 6.0 || prefersReduced;
   const showNeha = t >= 8.0 || prefersReduced;
@@ -181,12 +181,11 @@ export function LiveTripCard() {
             return (
               <m.div
                 key={s.id}
-                layout
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={PHYSICAL_SPRING}
-                className="flex items-center justify-between text-xs py-1"
+                transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+                className="flex items-center justify-between text-xs py-1 overflow-hidden"
               >
                 <div className="flex items-center gap-2.5">
                   <span

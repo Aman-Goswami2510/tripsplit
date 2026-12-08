@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE, staggerDelay } from '@/lib/motion';
 import { ConfettiBurst } from './confetti';
 import {
   PieChart,
@@ -25,7 +26,6 @@ import {
   Printer,
   Share2,
   Smartphone,
-  ArrowRight,
 } from 'lucide-react';
 import {
   buildAnalysis,
@@ -46,7 +46,8 @@ import { Badge } from '@/components/ui/badge';
 import { SheetDialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/providers';
 
-const PIE_COLORS = ['#0d9488', '#2563eb', '#d97706', '#7c3aed', '#e11d48', '#64748b'];
+// Colour-blind-safe Okabe-Ito-inspired palette anchored to teal
+const PIE_COLORS = ['#0d9488', '#0284c7', '#d97706', '#b4412f', '#334155', '#64748b'];
 
 interface SummaryTabProps {
   trip: Trip;
@@ -476,20 +477,44 @@ export function SummaryTab({
                   : undefined;
 
                 return (
-                  <motion.div
+                  <m.div
                     key={t.id}
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.25, delay: idx * 0.08 }}
-                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3.5 ${
+                    transition={{
+                      duration: MOTION_DURATION.base,
+                      delay: staggerDelay(idx, 0.12, 8),
+                      ease: MOTION_EASE.enter,
+                    }}
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border p-3.5 ${
                       t.settled ? 'bg-emerald-500/5 opacity-75' : 'bg-card'
                     }`}
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold">
-                      <span>{fromName}</span>
-                      <ArrowRight className="h-4 w-4 text-primary" />
-                      <span>{toName}</span>
-                      <span className="font-mono font-extrabold text-primary ml-1">
+                      <span className={t.settled ? 'line-through text-muted-foreground' : ''}>
+                        {fromName}
+                      </span>
+                      <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+                        <m.path
+                          d="M1 6H19M15 2L20 6L15 10"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="text-primary"
+                          initial={{ pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{
+                            duration: MOTION_DURATION.slow,
+                            delay: staggerDelay(idx, 0.12, 8),
+                            ease: MOTION_EASE.enter,
+                          }}
+                        />
+                      </svg>
+                      <span className={t.settled ? 'line-through text-muted-foreground' : ''}>
+                        {toName}
+                      </span>
+                      <span className="money-tabular font-bold text-primary ml-1">
                         {formatMoney(t.amount_minor, trip.base_currency)}
                       </span>
                     </div>
@@ -521,7 +546,7 @@ export function SummaryTab({
                         </Button>
                       )}
                     </div>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>

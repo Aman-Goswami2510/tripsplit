@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { z } from 'zod';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE, PHYSICAL_SPRING } from '@/lib/motion';
 import {
   Plus,
   Search,
@@ -72,6 +73,8 @@ interface ExpensesTabProps {
   currentUserId: string | null;
   onRefresh: () => void;
   onConflict: () => void;
+  openNewSignal?: number;
+  focusSearchSignal?: number;
 }
 
 function defaultExpenseLocalInput(trip: Trip): string {
@@ -102,11 +105,15 @@ export function ExpensesTab({
   currentUserId,
   onRefresh,
   onConflict,
+  openNewSignal,
+  focusSearchSignal,
 }: ExpensesTabProps) {
   const { toast } = useToast();
   const isAdmin = currentMember?.role === 'admin';
   const isClosed = trip.status === 'closed';
   const currencyCfg = CURRENCIES[trip.base_currency] ?? CURRENCIES.INR;
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const [pendingDeleteIds, setPendingDeleteIds] = React.useState<Set<string>>(new Set());
 
   // Filters
   const [search, setSearch] = React.useState('');
@@ -169,7 +176,7 @@ export function ExpensesTab({
     [members, trip.start_date]
   );
 
-  const openNewExpense = () => {
+  const openNewExpense = React.useCallback(() => {
     const defLocal = defaultExpenseLocalInput(trip);
     setEditing(null);
     setAmountStr('');
@@ -188,7 +195,19 @@ export function ExpensesTab({
     setShareWeights({});
     resetParticipantsForDate(new Date(defLocal).toISOString());
     setSheetOpen(true);
-  };
+  }, [trip, currentMember, members, resetParticipantsForDate]);
+
+  React.useEffect(() => {
+    if (openNewSignal && openNewSignal > 0 && !isClosed) {
+      queueMicrotask(() => openNewExpense());
+    }
+  }, [openNewSignal, isClosed, openNewExpense]);
+
+  React.useEffect(() => {
+    if (focusSearchSignal && focusSearchSignal > 0) {
+      searchInputRef.current?.focus();
+    }
+  }, [focusSearchSignal]);
 
   const openEditExpense = (exp: TripExpense) => {
     setEditing(exp);
@@ -417,22 +436,52 @@ export function ExpensesTab({
 
   const handleDelete = async () => {
     if (!confirmDelete) return;
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.rpc('delete_expense', {
-        p_expense_id: confirmDelete.id,
-      });
-      if (error) throw error;
-      toast('Expense deleted', 'success');
-      setConfirmDelete(null);
-      onRefresh();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to delete expense', 'error');
-    }
+    const target = confirmDelete;
+    setConfirmDelete(null);
+
+    // Soft-delete for 6 seconds with Undo toast before committing to DB
+    setPendingDeleteIds((prev) => new Set(prev).add(target.id));
+
+    const timer = setTimeout(async () => {
+      try {
+        const supabase = createClient();
+        const { error } = await supabase.rpc('delete_expense', {
+          p_expense_id: target.id,
+        });
+        if (error) throw error;
+        onRefresh();
+      } catch (err) {
+        setPendingDeleteIds((prev) => {
+          const next = new Set(prev);
+          next.delete(target.id);
+          return next;
+        });
+        toast(err instanceof Error ? err.message : 'Couldn’t delete expense', 'error');
+      }
+    }, 6000);
+
+    toast(
+      `Deleted “${target.title}”`,
+      'info',
+      {
+        label: 'Undo',
+        onClick: () => {
+          clearTimeout(timer);
+          setPendingDeleteIds((prev) => {
+            const next = new Set(prev);
+            next.delete(target.id);
+            return next;
+          });
+          toast(`Restored “${target.title}”`, 'success');
+        },
+      },
+      6000
+    );
   };
 
   const filteredExpenses = React.useMemo(() => {
     return expenses.filter((e) => {
+      if (pendingDeleteIds.has(e.id)) return false;
       if (catFilter !== 'all' && e.category !== catFilter) return false;
       if (personFilter !== 'all') {
         const involved =
@@ -452,7 +501,7 @@ export function ExpensesTab({
       }
       return true;
     });
-  }, [expenses, catFilter, personFilter, dayFilter, search, trip.start_date]);
+  }, [expenses, catFilter, personFilter, dayFilter, search, trip.start_date, pendingDeleteIds]);
 
   const plannedCosts = filteredExpenses.filter((e) => e.status === 'planned');
   const confirmedCosts = filteredExpenses.filter((e) => e.status === 'confirmed');
@@ -484,10 +533,11 @@ export function ExpensesTab({
       {/* Search & Filters */}
       <div className="grid gap-2 sm:grid-cols-4">
         <div className="relative sm:col-span-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
           <Input
+            ref={searchInputRef}
             aria-label="Search expenses"
-            placeholder="Search title or notes..."
+            placeholder="Search title or notes... (press /)"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -829,15 +879,15 @@ export function ExpensesTab({
                             }
                           />
                         )}
-                        <motion.span
+                        <m.span
                           key={shareMinor}
                           initial={{ scale: 0.96, opacity: 0.7 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.25, ease: 'easeOut' }}
+                          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.enter }}
                           className="money-tabular text-xs font-bold min-w-[64px] text-right"
                         >
                           {formatMoney(shareMinor, trip.base_currency)}
-                        </motion.span>
+                        </m.span>
                       </div>
                     )}
                   </div>
@@ -968,10 +1018,11 @@ function ExpenseCard({
   const hasOverride = (exp.expense_participants ?? []).some((p) => p.explicit_override);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
+    <m.div
+      layout
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ layout: PHYSICAL_SPRING, duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
     >
       <Card className="transition-shadow hover:shadow-md">
       <CardContent className="p-4 flex items-center justify-between gap-3">
@@ -1032,6 +1083,6 @@ function ExpenseCard({
         </div>
       </CardContent>
     </Card>
-    </motion.div>
+    </m.div>
   );
 }
