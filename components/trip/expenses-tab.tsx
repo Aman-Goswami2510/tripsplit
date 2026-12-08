@@ -831,9 +831,10 @@ export function ExpensesTab({
                         )}
                         <motion.span
                           key={shareMinor}
-                          initial={{ scale: 0.92, opacity: 0.6 }}
+                          initial={{ scale: 0.96, opacity: 0.7 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          className="font-mono text-xs font-bold min-w-[64px] text-right"
+                          transition={{ duration: 0.25, ease: 'easeOut' }}
+                          className="money-tabular text-xs font-bold min-w-[64px] text-right"
                         >
                           {formatMoney(shareMinor, trip.base_currency)}
                         </motion.span>
@@ -1004,7 +1005,7 @@ function ExpenseCard({
 
         <div className="flex items-center gap-2 shrink-0">
           <div className="text-right">
-            <div className="font-mono text-sm font-extrabold">
+            <div className="money-tabular text-sm font-bold">
               {formatMoney(exp.amount_minor, currency)}
             </div>
             {onConfirm && (

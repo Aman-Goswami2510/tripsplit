@@ -42,7 +42,7 @@ import { SummaryTab } from '@/components/trip/summary-tab';
 
 type TabKey = 'route' | 'expenses' | 'balances' | 'members' | 'summary';
 
-const NAV_ITEMS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const NAV_ITEMS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
   { key: 'route', label: 'Route', icon: Map },
   { key: 'expenses', label: 'Expenses', icon: Receipt },
   { key: 'balances', label: 'Balances', icon: Scale },
@@ -330,7 +330,7 @@ function TripWorkspaceInner() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
         {/* Mobile Header */}
-        <header className="md:hidden sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2 no-print">
+        <header className="md:hidden glass sticky top-0 z-30 border-x-0 border-t-0 rounded-none px-4 py-3 flex items-center justify-between gap-2 no-print">
           <div className="flex items-center gap-2 min-w-0">
             <Link href="/" aria-label="Home" className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" />
@@ -371,8 +371,8 @@ function TripWorkspaceInner() {
         )}
 
         <main className="mx-auto w-full max-w-4xl p-4 sm:p-6 space-y-5">
-          {/* Gradient Trip Header with Dates & Stacked Animated Avatars */}
-          <div className="rounded-3xl bg-gradient-to-r from-teal-600/15 via-teal-500/10 to-orange-500/15 border border-primary/20 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          {/* Glass Trip Header with Dates & Stacked Animated Avatars */}
+          <div className="glass rounded-[20px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg sm:text-xl font-extrabold tracking-tight truncate">
@@ -485,7 +485,7 @@ function TripWorkspaceInner() {
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Trip navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-card/95 backdrop-blur-md grid grid-cols-5 no-print"
+        className="md:hidden glass fixed bottom-0 left-0 right-0 z-30 border-x-0 border-b-0 rounded-none grid grid-cols-5 px-1 py-1 no-print"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -495,11 +495,11 @@ function TripWorkspaceInner() {
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                active ? 'text-primary' : 'text-muted-foreground'
+              className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                active ? 'bg-primary/12 text-primary' : 'text-muted-foreground'
               }`}
             >
-              <Icon className="h-4 w-4 mb-0.5" />
+              <Icon className="h-4 w-4 mb-0.5" strokeWidth={1.75} />
               {item.label}
             </button>
           );

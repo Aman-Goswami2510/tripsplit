@@ -89,7 +89,7 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                       <ArrowRight className="h-4 w-4 text-primary" />
                       <span>{toName}</span>
                     </div>
-                    <span className="font-mono text-sm font-extrabold text-primary">
+                    <span className="money-tabular text-sm font-bold text-primary">
                       {formatMoney(t.amount_minor, trip.base_currency)}
                     </span>
                   </div>
@@ -147,14 +147,15 @@ export function BalancesTab({ trip, members, expenses }: BalancesTabProps) {
                 <div className="flex items-center gap-2">
                   <motion.span
                     key={b.net_minor}
-                    initial={{ opacity: 0.5, scale: 0.94 }}
+                    initial={{ opacity: 0.5, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className={`font-mono text-base font-extrabold ${
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                    className={`money-tabular rounded-lg px-2.5 py-1 text-sm font-bold ${
                       isPositive
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'money-pos'
                         : isNegative
-                          ? 'text-red-600 dark:text-red-400'
-                          : 'text-muted-foreground'
+                          ? 'money-neg'
+                          : 'text-muted-foreground bg-muted'
                     }`}
                   >
                     {isPositive ? '+' : ''}

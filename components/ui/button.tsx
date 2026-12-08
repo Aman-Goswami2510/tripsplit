@@ -7,17 +7,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:opacity-90 shadow-sm',
+        default: 'bg-primary text-primary-foreground hover:opacity-92 shadow-xs',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border border-border bg-card hover:bg-muted text-foreground',
         ghost: 'hover:bg-muted text-foreground',
-        destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',
+        destructive: 'bg-destructive text-destructive-foreground hover:opacity-92',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-lg px-3 text-xs',
-        lg: 'h-12 rounded-xl px-6 text-base',
-        icon: 'h-9 w-9',
+        default: 'h-10 px-4 py-2 rounded-xl',
+        sm: 'h-8 rounded-xl px-3 text-xs',
+        lg: 'h-11 rounded-xl px-6 text-sm',
+        icon: 'h-9 w-9 rounded-xl',
       },
     },
     defaultVariants: {

@@ -33,9 +33,11 @@ test.describe('TripSplit E2E', () => {
       }
 
       if (vp.width === 1280) {
+        await page.waitForTimeout(500);
         await page.screenshot({ path: 'public/screenshots/landing-desktop.png', fullPage: false });
       }
       if (vp.width === 390) {
+        await page.waitForTimeout(500);
         await page.screenshot({ path: 'public/screenshots/landing-mobile.png', fullPage: false });
       }
     }

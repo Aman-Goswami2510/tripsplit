@@ -49,15 +49,16 @@ export function SheetDialog({
             onClick={onClose}
           />
           <motion.div
-            initial={{ opacity: 0, y: 36, scale: 0.98 }}
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
             className={cn(
-              'relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl sm:rounded-2xl',
+              'glass-strong relative z-10 flex max-h-[92vh] w-full flex-col rounded-t-[20px] text-card-foreground sm:rounded-[20px]',
               maxWidthClass
             )}
           >
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border sm:hidden" />
             <div className="flex items-start justify-between border-b border-border px-5 py-4">
               <div>
                 <h2 id="dialog-title" className="text-lg font-bold tracking-tight">

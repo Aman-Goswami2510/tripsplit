@@ -418,23 +418,25 @@ export function SummaryTab({
                 {analysis.balances.map((b) => (
                   <tr key={b.member_id}>
                     <td className="py-2 font-semibold">{b.display_name}</td>
-                    <td className="py-2 text-right font-mono">
+                    <td className="py-2 text-right money-tabular">
                       {formatMoney(b.paid_minor, trip.base_currency)}
                     </td>
-                    <td className="py-2 text-right font-mono">
+                    <td className="py-2 text-right money-tabular">
                       {formatMoney(b.consumed_minor, trip.base_currency)}
                     </td>
-                    <td
-                      className={`py-2 text-right font-mono font-bold ${
-                        b.net_minor > 0
-                          ? 'text-emerald-600'
-                          : b.net_minor < 0
-                            ? 'text-red-600'
-                            : 'text-muted-foreground'
-                      }`}
-                    >
-                      {b.net_minor > 0 ? '+' : ''}
-                      {formatMoney(b.net_minor, trip.base_currency)}
+                    <td className="py-2 text-right money-tabular font-bold">
+                      <span
+                        className={`rounded-lg px-2 py-0.5 ${
+                          b.net_minor > 0
+                            ? 'money-pos'
+                            : b.net_minor < 0
+                              ? 'money-neg'
+                              : 'text-muted-foreground'
+                        }`}
+                      >
+                        {b.net_minor > 0 ? '+' : ''}
+                        {formatMoney(b.net_minor, trip.base_currency)}
+                      </span>
                     </td>
                   </tr>
                 ))}

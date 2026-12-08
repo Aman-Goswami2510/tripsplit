@@ -3,40 +3,40 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
+  --background: #f6f7f5;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
-  --muted: #f1f5f9;
+  --muted: #eef1ef;
   --muted-foreground: #475569;
   --border: #e2e8f0;
   --primary: #0d9488;
   --primary-foreground: #ffffff;
-  --accent: #f97316;
+  --accent: #ea580c;
   --accent-foreground: #ffffff;
-  --secondary: #f1f5f9;
+  --secondary: #eef1ef;
   --secondary-foreground: #0f172a;
-  --destructive: #dc2626;
+  --destructive: #b4412f;
   --destructive-foreground: #ffffff;
   --ring: #0d9488;
 }
 
 .dark {
-  --background: #070b14;
+  --background: #091119;
   --foreground: #f1f5f9;
-  --card: #0f172a;
+  --card: #0f1b26;
   --card-foreground: #f8fafc;
-  --muted: #1e293b;
+  --muted: #162432;
   --muted-foreground: #94a3b8;
-  --border: #1e293b;
+  --border: #1e2f3f;
   --primary: #14b8a6;
   --primary-foreground: #042f2e;
   --accent: #fb923c;
   --accent-foreground: #1c1917;
-  --secondary: #1e293b;
+  --secondary: #162432;
   --secondary-foreground: #f1f5f9;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive: #f87171;
+  --destructive-foreground: #1c1917;
   --ring: #14b8a6;
 }
 
@@ -58,53 +58,112 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-ring: var(--ring);
   --font-sans: var(--font-jakarta);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jakarta);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Soft travel gradient mesh */
-.bg-travel-mesh {
-  background-image:
-    radial-gradient(at 12% 15%, rgba(13, 148, 136, 0.14) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgba(249, 115, 22, 0.12) 0px, transparent 45%),
-    radial-gradient(at 78% 82%, rgba(20, 184, 166, 0.1) 0px, transparent 50%);
-}
-
-.dark .bg-travel-mesh {
-  background-image:
-    radial-gradient(at 12% 15%, rgba(20, 184, 166, 0.16) 0px, transparent 50%),
-    radial-gradient(at 88% 12%, rgba(251, 146, 60, 0.11) 0px, transparent 48%),
-    radial-gradient(at 78% 82%, rgba(13, 148, 136, 0.12) 0px, transparent 52%);
-}
-
-/* Glassmorphism surface */
-.glass-card {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.85);
+/* Restrained Glassmorphism System */
+.glass,
+.glass-strong,
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow:
-    0 10px 30px -10px rgba(15, 23, 42, 0.08),
-    0 4px 12px -4px rgba(13, 148, 136, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(13, 61, 56, 0.06),
+    0 12px 32px rgba(13, 61, 56, 0.08);
 }
 
-.dark .glass-card {
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(51, 65, 85, 0.65);
+.glass-strong {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+}
+
+.dark .glass,
+.dark .glass-strong,
+.dark .glass-subtle {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 14px 34px -12px rgba(0, 0, 0, 0.45),
-    0 4px 12px -4px rgba(20, 184, 166, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
-/* Shimmer sweep on primary/demo CTA */
-@keyframes shimmerSweep {
+.dark .glass-strong {
+  background: rgba(15, 27, 38, 0.86);
+}
+
+.dark .glass-subtle {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Solid fallback for browsers without backdrop-filter or reduced transparency */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-strong,
+  .glass-subtle {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-subtle {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+  }
+}
+
+/* Money tabular-nums + semantic readability */
+.money-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.money-pos {
+  color: #15803d;
+  background-color: rgba(21, 128, 61, 0.09);
+}
+
+.dark .money-pos {
+  color: #4ade80;
+  background-color: rgba(74, 222, 128, 0.12);
+}
+
+.money-neg {
+  color: #b4412f;
+  background-color: rgba(180, 65, 47, 0.09);
+}
+
+.dark .money-neg {
+  color: #f87171;
+  background-color: rgba(248, 113, 113, 0.12);
+}
+
+/* Hover-only subtle shimmer */
+@keyframes shimmerOnce {
   0% {
     transform: translateX(-120%) skewX(-18deg);
   }
@@ -113,31 +172,18 @@ body {
   }
 }
 
-.shimmer-sweep {
-  animation: shimmerSweep 3.2s ease-in-out infinite;
+.group:hover .shimmer-on-hover {
+  animation: shimmerOnce 0.85s ease-out forwards;
 }
 
 @keyframes dashFlow {
   to {
-    stroke-dashoffset: -36;
+    stroke-dashoffset: -32;
   }
 }
 
 .animate-dash-flow {
-  animation: dashFlow 1.8s linear infinite;
-}
-
-@keyframes mapGridDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-12px, -8px, 0);
-  }
-}
-
-.animate-map-drift {
-  animation: mapGridDrift 18s ease-in-out infinite;
+  animation: dashFlow 2.4s linear infinite;
 }
 
 /* Pause CSS animations when tab is hidden or user prefers reduced motion */

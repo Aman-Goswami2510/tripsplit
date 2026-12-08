@@ -22,11 +22,9 @@ A collaborative, mobile-first group trip planner with multi-stop routes, mid-tri
 
 ## UI and Animations
 
-- **Travel-App Design System**: Teal primary (`#0d9488`) paired with a warm sunset-orange accent (`#f97316`), soft gradient mesh backgrounds, glassmorphism cards (`backdrop-blur-md`), `Plus Jakarta Sans` typography, and full light/dark mode.
-- **Animated Hero Backdrop**: Low-contrast, `aria-hidden` inline SVG & CSS layer featuring a drifting topographic grid, self-drawing Rajasthan route line with pulsing pins, looping vehicles (`car`, `train`, `plane`, `bike`) oriented along paths, floating friend chat bubbles, and subtle mouse/scroll parallax.
-- **Live Trip Preview Card**: Interactive-looking hero card demonstrating `Ajmer` inserting mid-route between `Jaipur` and `Pushkar` alongside live count-up balances and the 3-transfer settlement summary.
-- **Inner-Page Motion & Micro-interactions**: Stacked animated member avatars, animated dashed route connectors, smooth `@dnd-kit` layout transitions, spring-animated bottom sheets, center-anchored balance bars, staggered settlement transfers, and a confetti burst on trip close or settlement.
-- **Performance & Accessibility**: Animates GPU-friendly `transform` and `opacity` only, lazy-loads below-the-fold sections, pauses CSS/loop animations when `document.hidden` is true, and respects `prefers-reduced-motion` via `<MotionConfig reducedMotion="user">`.
+- **Restrained Glassmorphism System**: Calm warm-neutral light base (`#f6f7f5`) and deep desaturated navy-teal dark base (`#091119`) with soft blurred colour blobs and a 3.5% grain overlay. Reusable `.glass`, `.glass-strong`, and `.glass-subtle` tokens (`backdrop-filter: blur(16px) saturate(140%)`, inner top highlight, teal-tinted two-layer shadow, and solid fallbacks for `prefers-reduced-transparency`) are applied selectively to the sticky header, hero live-trip card, create/join card, mobile bottom tab bar, sheets/modals, and toasts, while scrolling lists remain crisp solid cards.
+- **Focused Typography & Color**: Single `Plus Jakarta Sans` font family with `tabular-nums` on every monetary amount, one primary teal accent (`#0d9488`) with warm orange used sparingly as a secondary highlight, deep green (`#15803d`) / brick red (`#b4412f`) balance pills, and strict 8/12/20/28px radius scale.
+- **Calm, Accessible Motion**: Right-aligned background route SVG with looping vehicles, animated Live Trip Preview card, stacked animated member avatars, center-anchored balance bars, staggered settlement transfers, and confetti on trip close/settle. Uses GPU `transform` and `opacity` only, pauses when `document.hidden` is true, and respects `prefers-reduced-motion` via `<MotionConfig reducedMotion="user">`.
 
 ---
 

@@ -35,21 +35,6 @@ const BelowFoldSections = dynamic(() => import('@/components/landing/below-fold'
   loading: () => <div className="h-40" />,
 });
 
-const HEADLINE_WORDS = [
-  'Plan',
-  'the',
-  'route.',
-  'Split',
-  'fairly',
-  'when',
-  'friends',
-  'join',
-  'late',
-  'or',
-  'leave',
-  'early.',
-];
-
 export default function LandingPage() {
   const router = useRouter();
   const { dark, toggleTheme } = useTheme();
@@ -117,7 +102,7 @@ export default function LandingPage() {
       });
       if (error) throw error;
       const tripId = (data as { trip: Trip }).trip.id;
-      toast('Rajasthan demo trip created!', 'success');
+      toast('Rajasthan demo trip created', 'success');
       router.push(`/trip/${tripId}`);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not create demo trip', 'error');
@@ -145,7 +130,7 @@ export default function LandingPage() {
       });
       if (error) throw error;
       const tripId = (data as { trip: Trip }).trip.id;
-      toast('Joined trip!', 'success');
+      toast('Joined trip', 'success');
       router.push(`/trip/${tripId}`);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Invalid join code', 'error');
@@ -181,7 +166,7 @@ export default function LandingPage() {
       });
       if (error) throw error;
       const tripId = (data as { trip: Trip }).trip.id;
-      toast('Trip created!', 'success');
+      toast('Trip created', 'success');
       setCreateOpen(false);
       router.push(`/trip/${tripId}`);
     } catch (err) {
@@ -192,22 +177,17 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background bg-travel-mesh text-foreground flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-background text-foreground flex flex-col relative overflow-x-hidden">
       <HeroBackdrop />
 
-      {/* Top Bar */}
-      <header className="border-b border-border/70 bg-card/75 backdrop-blur-md sticky top-0 z-30">
+      {/* Glass Sticky Header */}
+      <header className="glass sticky top-0 z-30 border-x-0 border-t-0 rounded-none">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white shadow-sm">
-              <Compass className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Compass className="h-4 w-4" strokeWidth={1.75} />
             </div>
-            <div>
-              <span className="text-lg font-extrabold tracking-tight">TripSplit</span>
-              <span className="ml-2 hidden rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary sm:inline">
-                Route + Fair Splits
-              </span>
-            </div>
+            <span className="text-base font-bold tracking-[-0.02em]">TripSplit</span>
           </div>
           <button
             type="button"
@@ -215,55 +195,44 @@ export default function LandingPage() {
             aria-label="Toggle dark mode"
             className="rounded-xl border border-border bg-card/80 p-2 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
           >
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {dark ? <Sun className="h-4 w-4" strokeWidth={1.75} /> : <Moon className="h-4 w-4" strokeWidth={1.75} />}
           </button>
         </div>
       </header>
 
-      {/* Two-Column Hero (fits above fold on 390px and 1280px) */}
+      {/* Two-Column Hero */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-5 sm:py-8 lg:py-10">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left Column */}
-          <div className="lg:col-span-6 space-y-3.5 sm:space-y-4">
-            <Badge
-              variant="default"
-              className="px-3 py-1 text-[11px] border-primary/25 bg-primary/10 text-primary"
+          <div className="lg:col-span-6 space-y-4">
+            <span className="inline-block rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-primary">
+              Group Trip Planner
+            </span>
+
+            <motion.h1
+              initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              className="text-[26px] font-bold tracking-[-0.02em] sm:text-4xl lg:text-[42px] leading-[1.12]"
             >
-              Built for messy group trips
-            </Badge>
+              Plan the route.{' '}
+              <span className="bg-gradient-to-r from-teal-700 to-teal-500 dark:from-teal-300 dark:to-teal-500 bg-clip-text text-transparent">
+                Split fairly
+              </span>{' '}
+              when friends join late or leave early.
+            </motion.h1>
 
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px] leading-[1.12]">
-              {HEADLINE_WORDS.map((word, idx) => {
-                const isHighlight = word === 'Split' || word === 'fairly';
-                return (
-                  <motion.span
-                    key={`${word}-${idx}`}
-                    initial={{ opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, delay: prefersReduced ? 0 : idx * 0.035 }}
-                    className={`inline-block mr-[0.26em] ${
-                      isHighlight
-                        ? 'bg-gradient-to-r from-teal-600 to-orange-500 dark:from-teal-400 dark:to-orange-400 bg-clip-text text-transparent'
-                        : ''
-                    }`}
-                  >
-                    {word}
-                  </motion.span>
-                );
-              })}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-xl">
-              Multi-stop routes with travel modes, integer-exact expense splits, live balances, and a
-              minimal-transfer settlement plan.
+            <p className="text-sm sm:text-base text-muted-foreground leading-[1.6] max-w-lg">
+              Multi-stop routes with travel modes, integer-exact expense splits, live balances, and
+              a minimal-transfer settlement plan.
             </p>
 
-            {/* Compact Name + Primary CTAs + Join Card */}
-            <div className="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+            {/* Glass Create / Join Form Card */}
+            <div className="glass rounded-[20px] p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <label
                   htmlFor="display-name"
-                  className="text-xs font-bold text-muted-foreground shrink-0 sm:w-20"
+                  className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground shrink-0 sm:w-24"
                 >
                   Your name
                 </label>
@@ -278,12 +247,8 @@ export default function LandingPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <Button
-                  size="default"
-                  onClick={() => setCreateOpen(true)}
-                  className="h-10 rounded-xl"
-                >
-                  <Plus className="h-4 w-4" />
+                <Button onClick={() => setCreateOpen(true)} className="h-10">
+                  <Plus className="h-4 w-4" strokeWidth={1.75} />
                   Create a trip
                 </Button>
 
@@ -291,29 +256,32 @@ export default function LandingPage() {
                   type="button"
                   onClick={handleTryDemo}
                   disabled={busyAction !== null}
-                  className="relative overflow-hidden inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 via-teal-500 to-orange-500 px-4 text-sm font-bold text-white shadow-md transition-transform active:scale-[0.98] hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                  className="group relative overflow-hidden inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-muted active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent shimmer-sweep"
+                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-primary/15 to-transparent shimmer-on-hover -translate-x-full"
                   />
-                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <Sparkles className="h-4 w-4 text-primary shrink-0" strokeWidth={1.75} />
                   <span className="truncate">
                     {busyAction === 'demo' ? 'Loading...' : 'Try demo trip'}
                   </span>
                 </button>
               </div>
 
-              <form onSubmit={handleJoin} className="flex gap-2 pt-1 border-t border-border/60">
+              <form onSubmit={handleJoin} className="flex gap-2 pt-2 border-t border-border/70">
                 <div className="relative flex-1">
-                  <Users className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Users
+                    className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                    strokeWidth={1.75}
+                  />
                   <Input
                     aria-label="Trip join code"
                     placeholder="Join with code (e.g. K7M2P9)"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     maxLength={8}
-                    className="h-9 pl-9 font-mono uppercase tracking-wider text-xs"
+                    className="h-9 pl-9 uppercase tracking-wider text-xs"
                   />
                 </div>
                 <Button
@@ -324,15 +292,15 @@ export default function LandingPage() {
                   disabled={busyAction !== null}
                 >
                   {busyAction === 'join' ? '...' : 'Join'}
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </Button>
               </form>
             </div>
 
-            {/* Recent Trips (compact) */}
+            {/* Recent Trips (solid cards) */}
             {!loadingTrips && myTrips.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                   Recent Trips
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -341,28 +309,28 @@ export default function LandingPage() {
                       key={t.id}
                       type="button"
                       onClick={() => router.push(`/trip/${t.id}`)}
-                      className="glass-card flex items-center justify-between rounded-xl px-3 py-2 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+                      className="flex items-center justify-between rounded-[20px] border border-border bg-card px-4 py-2.5 text-left transition-colors hover:border-primary/40 cursor-pointer"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-bold truncate">{t.name}</span>
                           <Badge
                             variant={t.status === 'active' ? 'success' : 'secondary'}
-                            className="text-[10px] px-1.5 py-0"
+                            className="rounded-lg text-[10px] px-1.5 py-0"
                           >
                             {t.status}
                           </Badge>
                         </div>
                         <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground truncate">
                           <span className="flex items-center gap-0.5 truncate">
-                            <MapPin className="h-2.5 w-2.5" /> {t.origin}→{t.destination}
+                            <MapPin className="h-2.5 w-2.5" strokeWidth={1.75} /> {t.origin} → {t.destination}
                           </span>
                           <span className="flex items-center gap-0.5 shrink-0">
-                            <Calendar className="h-2.5 w-2.5" /> {t.start_date}
+                            <Calendar className="h-2.5 w-2.5" strokeWidth={1.75} /> {t.start_date}
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1" strokeWidth={1.75} />
                     </button>
                   ))}
                 </div>
@@ -370,7 +338,7 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Right Column: Animated Live Trip Card */}
+          {/* Right Column: Hero Live Trip Card */}
           <div className="lg:col-span-6">
             <LiveTripCard />
           </div>
@@ -473,7 +441,7 @@ export default function LandingPage() {
               id="trip-currency"
               value={currency}
               onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="flex h-10 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-10 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {Object.values(CURRENCIES).map((c) => (
                 <option key={c.code} value={c.code}>

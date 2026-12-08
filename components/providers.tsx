@@ -111,13 +111,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.2 }}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md',
-                      t.type === 'success' &&
-                        'border-emerald-500/30 bg-emerald-50/95 text-emerald-900 dark:bg-emerald-950/95 dark:text-emerald-100',
-                      t.type === 'error' &&
-                        'border-red-500/30 bg-red-50/95 text-red-900 dark:bg-red-950/95 dark:text-red-100',
-                      t.type === 'info' &&
-                        'border-border bg-card/95 text-card-foreground'
+                      'glass-strong flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium',
+                      t.type === 'success' && 'text-emerald-800 dark:text-emerald-200',
+                      t.type === 'error' && 'text-red-800 dark:text-red-200',
+                      t.type === 'info' && 'text-card-foreground'
                     )}
                   >
                     {t.type === 'success' && <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />}
