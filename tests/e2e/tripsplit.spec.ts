@@ -1,6 +1,48 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('TripSplit E2E', () => {
+  test('Responsive landing page at 360, 390, 768, 1280px has no horizontal scroll and CTAs above fold', async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    for (const vp of [
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/');
+      await expect(page.getByRole('button', { name: /Create a trip/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: /Try demo trip/i })).toBeVisible();
+      await expect(page.getByLabel(/Trip join code/i)).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow).toBe(false);
+
+      if (vp.width === 390 || vp.width === 1280) {
+        const demoBox = await page.getByRole('button', { name: /Try demo trip/i }).boundingBox();
+        expect(demoBox).not.toBeNull();
+        expect(demoBox!.y + demoBox!.height).toBeLessThanOrEqual(vp.height);
+      }
+
+      if (vp.width === 1280) {
+        await page.screenshot({ path: 'public/screenshots/landing-desktop.png', fullPage: false });
+      }
+      if (vp.width === 390) {
+        await page.screenshot({ path: 'public/screenshots/landing-mobile.png', fullPage: false });
+      }
+    }
+
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Demo trip loads Rajasthan scenario with exact balances and 3 settlements', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
@@ -12,7 +54,7 @@ test.describe('TripSplit E2E', () => {
     await page.getByRole('button', { name: /Try demo trip/i }).click();
 
     await page.waitForURL(/\/trip\/[0-9a-f-]+/);
-    await expect(page.getByRole('heading', { name: 'Rajasthan Trip' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Rajasthan Trip' })).toBeVisible();
 
     // Check Route stops
     await expect(page.getByRole('heading', { name: 'Delhi', exact: true })).toBeVisible();
@@ -74,7 +116,7 @@ test.describe('TripSplit E2E', () => {
     await guestPage.getByLabel('Your Display Name').fill('Neha');
     await guestPage.getByRole('button', { name: /Join Trip/i }).click();
     await guestPage.waitForURL(tripUrl);
-    await expect(guestPage.getByRole('heading', { name: 'Goa E2E Trip' })).toBeVisible();
+    await expect(guestPage.getByRole('main').getByRole('heading', { name: 'Goa E2E Trip' })).toBeVisible();
 
     // 3. Admin inserts middle stop & changes mode
     await adminPage.getByRole('button', { name: /Insert stop here/i }).first().click();

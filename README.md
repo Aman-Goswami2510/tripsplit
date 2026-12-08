@@ -10,9 +10,23 @@ A collaborative, mobile-first group trip planner with multi-stop routes, mid-tri
 
 ## Screenshots
 
-| Route Timeline & Map | Live Balances | Trip Analysis & Settlement |
+| Landing (Desktop 1280px) | Landing (Mobile 390px) | Route Timeline & Map |
 | --- | --- | --- |
-| ![Route Timeline](public/screenshots/route.png) | ![Live Balances](public/screenshots/balances.png) | ![Trip Summary](public/screenshots/summary.png) |
+| ![Landing Desktop](public/screenshots/landing-desktop.png) | ![Landing Mobile](public/screenshots/landing-mobile.png) | ![Route Timeline](public/screenshots/route.png) |
+
+| Live Balances | Trip Analysis & Settlement |
+| --- | --- |
+| ![Live Balances](public/screenshots/balances.png) | ![Trip Summary](public/screenshots/summary.png) |
+
+---
+
+## UI and Animations
+
+- **Travel-App Design System**: Teal primary (`#0d9488`) paired with a warm sunset-orange accent (`#f97316`), soft gradient mesh backgrounds, glassmorphism cards (`backdrop-blur-md`), `Plus Jakarta Sans` typography, and full light/dark mode.
+- **Animated Hero Backdrop**: Low-contrast, `aria-hidden` inline SVG & CSS layer featuring a drifting topographic grid, self-drawing Rajasthan route line with pulsing pins, looping vehicles (`car`, `train`, `plane`, `bike`) oriented along paths, floating friend chat bubbles, and subtle mouse/scroll parallax.
+- **Live Trip Preview Card**: Interactive-looking hero card demonstrating `Ajmer` inserting mid-route between `Jaipur` and `Pushkar` alongside live count-up balances and the 3-transfer settlement summary.
+- **Inner-Page Motion & Micro-interactions**: Stacked animated member avatars, animated dashed route connectors, smooth `@dnd-kit` layout transitions, spring-animated bottom sheets, center-anchored balance bars, staggered settlement transfers, and a confetti burst on trip close or settlement.
+- **Performance & Accessibility**: Animates GPU-friendly `transform` and `opacity` only, lazy-loads below-the-fold sections, pauses CSS/loop animations when `document.hidden` is true, and respects `prefers-reduced-motion` via `<MotionConfig reducedMotion="user">`.
 
 ---
 
