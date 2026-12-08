@@ -8,3 +8,4 @@
 6. **Optimistic locking**: Mutable rows (`trips`, `stops`, `expenses`) carry an integer `version` column. Updates check `version` and increment it atomically; mismatches return a conflict error (`409` / `CONFLICT`) prompting the user to reload.
 7. **Timezone & Day N calculation**: All timestamps are stored as UTC `timestamptz`. Display defaults to `Asia/Kolkata`, and "Day N" is computed relative to `trip.start_date`.
 8. **AI stop suggestions**: `/api/suggest` uses Gemini when `GEMINI_API_KEY` is configured, with an 8-second timeout, per-trip DB caching, and a deterministic static fallback so the app works seamlessly without an API key.
+9. **Supabase API keys**: Used the project's legacy JWT `anon` and `service_role` keys for `@supabase/supabase-js` and `@supabase/ssr` compatibility.

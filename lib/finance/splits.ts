@@ -16,7 +16,7 @@ export function splitEqual(totalMinor: number, memberIds: string[]): Record<stri
   const base = Math.floor(totalMinor / n);
   const remainder = totalMinor % n;
 
-  const result: Record<string, number> = {};
+  const result: Record<string, number> = Object.create(null) as Record<string, number>;
   for (let i = 0; i < n; i++) {
     result[uniqueIds[i]] = base + (i < remainder ? 1 : 0);
   }

@@ -82,10 +82,11 @@ function TripWorkspaceInner() {
   const [loading, setLoading] = React.useState(true);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [realtimeLive, setRealtimeLive] = React.useState(false);
+  const realtimeLiveRef = React.useRef(false);
   const [conflictBanner, setConflictBanner] = React.useState(false);
   const [inviteOpen, setInviteOpen] = React.useState(false);
 
-  const loadAll = React.useCallback(async () => {
+  const loadAll = React.useCallback(async (clearConflict = false) => {
     if (!tripId) return;
     try {
       const uid = await ensureAnonymousSession();
@@ -130,7 +131,7 @@ function TripWorkspaceInner() {
       setSettlements(snapshot.settlements);
       setActivities(snapshot.activities);
       setErrorMsg(null);
-      setConflictBanner(false);
+      if (clearConflict) setConflictBanner(false);
 
       try {
         localStorage.setItem(`tripsplit_cache_${tripId}`, JSON.stringify(snapshot));
@@ -205,12 +206,14 @@ function TripWorkspaceInner() {
         () => loadAll()
       )
       .subscribe((status: string) => {
-        setRealtimeLive(status === 'SUBSCRIBED');
+        const isLive = status === 'SUBSCRIBED';
+        realtimeLiveRef.current = isLive;
+        setRealtimeLive(isLive);
       });
 
     const pollInterval = setInterval(() => {
-      if (!realtimeLive) {
-        loadAll();
+      if (!realtimeLiveRef.current) {
+        void loadAll();
       }
     }, 10_000);
 
@@ -218,7 +221,7 @@ function TripWorkspaceInner() {
       clearInterval(pollInterval);
       supabase.removeChannel(channel);
     };
-  }, [tripId, loadAll, realtimeLive]);
+  }, [tripId, loadAll]);
 
   const currentMember = React.useMemo(
     () => members.find((m) => m.user_id === userId) ?? null,
@@ -359,7 +362,7 @@ function TripWorkspaceInner() {
         {conflictBanner && (
           <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
             <span>Someone just changed this item while you were editing.</span>
-            <Button size="sm" variant="outline" onClick={loadAll}>
+            <Button size="sm" variant="outline" onClick={() => void loadAll(true)}>
               <RefreshCw className="h-3.5 w-3.5" /> Reload latest
             </Button>
           </div>

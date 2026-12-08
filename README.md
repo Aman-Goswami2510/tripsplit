@@ -2,9 +2,17 @@
 
 A collaborative, mobile-first group trip planner with multi-stop routes, mid-trip joiners/leavers, deterministic integer-minor-unit expense tracking, live balances, and an end-of-trip analysis with an exact minimised settlement plan.
 
-- **Live URL**: _Pending Vercel deployment_
-- **GitHub Repository**: _Pending GitHub push_
+- **Live URL**: https://tripsplit-xi-seven.vercel.app
+- **GitHub Repository**: https://github.com/Aman-Goswami2510/tripsplit
 - **Demo Video**: _Placeholder — record 2-min walkthrough of Rajasthan Trip_
+
+---
+
+## Screenshots
+
+| Route Timeline & Map | Live Balances | Trip Analysis & Settlement |
+| --- | --- | --- |
+| ![Route Timeline](public/screenshots/route.png) | ![Live Balances](public/screenshots/balances.png) | ![Trip Summary](public/screenshots/summary.png) |
 
 ---
 

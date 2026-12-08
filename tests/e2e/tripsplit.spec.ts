@@ -15,11 +15,12 @@ test.describe('TripSplit E2E', () => {
     await expect(page.getByRole('heading', { name: 'Rajasthan Trip' })).toBeVisible();
 
     // Check Route stops
-    await expect(page.getByText('Delhi')).toBeVisible();
-    await expect(page.getByText('Jaipur')).toBeVisible();
-    await expect(page.getByText('Ajmer')).toBeVisible();
-    await expect(page.getByText('Pushkar')).toBeVisible();
-    await expect(page.getByText('Udaipur')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Delhi', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Jaipur', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ajmer', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pushkar', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Udaipur', exact: true })).toBeVisible();
+    await page.screenshot({ path: 'public/screenshots/route.png', fullPage: false });
 
     // Check Balances tab
     await page.getByRole('button', { name: /Balances/i }).click();
@@ -27,6 +28,7 @@ test.describe('TripSplit E2E', () => {
     await expect(page.getByText(/Owes.*1,700/)).toBeVisible();
     await expect(page.getByText(/Owes.*2,900/)).toBeVisible();
     await expect(page.getByText(/Owes.*300/)).toBeVisible();
+    await page.screenshot({ path: 'public/screenshots/balances.png', fullPage: false });
 
     // Check Summary tab has all 5 analysis sections
     await page.getByRole('button', { name: /Summary/i }).click();
@@ -35,6 +37,7 @@ test.describe('TripSplit E2E', () => {
     await expect(page.getByText(/Day-wise Spending/)).toBeVisible();
     await expect(page.getByText('Paid vs Consumed per Person')).toBeVisible();
     await expect(page.getByText(/Minimal Settlement Plan \(3 transfers\)/)).toBeVisible();
+    await page.screenshot({ path: 'public/screenshots/summary.png', fullPage: false });
 
     expect(consoleErrors).toEqual([]);
   });
@@ -76,8 +79,8 @@ test.describe('TripSplit E2E', () => {
     // 3. Admin inserts middle stop & changes mode
     await adminPage.getByRole('button', { name: /Insert stop here/i }).first().click();
     await adminPage.getByLabel('Place / Stop Name').fill('Pune');
-    await adminPage.getByRole('button', { name: /^Add Stop$/i }).click();
-    await expect(adminPage.getByText('Pune')).toBeVisible();
+    await adminPage.getByRole('dialog').getByRole('button', { name: 'Add Stop', exact: true }).click();
+    await expect(adminPage.getByRole('heading', { name: 'Pune', exact: true })).toBeVisible();
 
     await adminPage
       .getByRole('button', { name: /Set travel mode to Train/i })
@@ -85,7 +88,7 @@ test.describe('TripSplit E2E', () => {
       .click();
 
     // Guest sees Pune without manual refresh
-    await expect(guestPage.getByText('Pune')).toBeVisible({ timeout: 15_000 });
+    await expect(guestPage.getByRole('heading', { name: 'Pune', exact: true })).toBeVisible({ timeout: 15_000 });
 
     // 4. Concurrent edit conflict test on Pune stop
     await adminPage.getByRole('button', { name: /Edit Pune/i }).click();
