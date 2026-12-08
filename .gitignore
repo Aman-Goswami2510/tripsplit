@@ -20,10 +20,11 @@ SECRETS_LOCAL.txt
 # Supabase
 supabase/.temp/
 
-# Testing
+# Testing & Marketing
 test-results/
 playwright-report/
 coverage/
+marketing/
 
 # OS / Misc
 .DS_Store
